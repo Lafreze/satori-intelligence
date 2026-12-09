@@ -230,7 +230,7 @@ def run_project(engine: sa.Engine, project: Project) -> None:
             report.usage = exc.usage
             final_status, message = (
                 "NeedsReview",
-                "Model output failed format or citation checks. Source excerpts are available.",
+                "Model output failed format, language or citation checks. Source excerpts are available.",
             )
         except (ValueError, KeyError, IndexError, RuntimeError, httpx.HTTPError):
             final_status, message = (

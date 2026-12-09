@@ -144,15 +144,17 @@ def test_cancel_and_empty_scope(database, workspace):
 
 
 @pytest.mark.parametrize(
-    ("citations", "reason", "status"),
+    ("citations", "reason", "language", "status"),
     [
-        ([1], "stop", "Completed"),
-        ([99], "stop", "NeedsReview"),
-        ([1], "length", "BudgetExceeded"),
+        ([1], "stop", "English", "Completed"),
+        ([1], "stop", "Chinese", "NeedsReview"),
+        ([1], "stop", "Japanese", "NeedsReview"),
+        ([99], "stop", "English", "NeedsReview"),
+        ([1], "length", "English", "BudgetExceeded"),
     ],
 )
 def test_model_verification(
-    database, workspace, monkeypatch, citations, reason, status
+    database, workspace, monkeypatch, citations, reason, language, status
 ):
     from satori import reports
 
@@ -179,7 +181,7 @@ def test_model_verification(
             "question": QUESTION,
             "synthesis": True,
             "max_output_tokens": 256,
-            "language": "Japanese",
+            "language": language,
         },
     ).json()["id"]
     work_one(database)

@@ -15,7 +15,17 @@ from satori.embeddings import encoder
 from satori.ingestion import CONNECTORS
 from satori.retrieval import Hit
 
-PROMPT_VERSION = "evidence-brief-v2"
+PROMPT_VERSION = "evidence-brief-v3"
+WRITING_INSTRUCTIONS = {
+    "English": "Write each finding in English.",
+    "Chinese": "请用简体中文回答研究问题，每条发现的 text 都要用中文撰写。保留方法名称，引用对应的材料编号。",
+    "Japanese": "研究の問いに日本語で答えてください。各所見の text は日本語の文で記述し、対応する資料番号を引用してください。",
+}
+# Reject clearly untranslated prose from models which follow the language of the source.
+REQUIRED_SCRIPT = {
+    "Chinese": r"[\u3400-\u9fff]",
+    "Japanese": r"[\u3041-\u3096\u30a1-\u30fa]",
+}
 
 
 class Evidence(BaseModel):
@@ -175,6 +185,7 @@ def synthesize(
                         {"number": e.number, "title": e.title, "quote": e.quote}
                         for e in evidence
                     ],
+                    "writing_instructions": WRITING_INSTRUCTIONS[language],
                 },
                 ensure_ascii=False,
             ),
@@ -217,4 +228,9 @@ def synthesize(
     valid = {e.number for e in evidence}
     if any(not set(f.citations) <= valid for f in result.findings):
         raise ModelOutputError("Unknown evidence number", usage)
+    script = REQUIRED_SCRIPT.get(language)
+    if script and any(not re.search(script, f.text) for f in result.findings):
+        raise ModelOutputError(
+            "Model findings did not use the requested language", usage
+        )
     return result, usage
