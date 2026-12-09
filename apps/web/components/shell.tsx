@@ -100,7 +100,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="rail-bottom">
           <Database size={18} />
           <div>
-            Local workspace<small>Personal research index</small>
+            Personal workspace<small>Research index</small>
           </div>
         </div>
       </aside>

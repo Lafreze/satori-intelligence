@@ -219,6 +219,7 @@ def run_project(engine: sa.Engine, project: Project) -> None:
                 request.question, evidence, request.language, request.max_output_tokens
             )
             report.findings = summary.findings
+            message = "Cited model findings and verified source excerpts are ready."
         except TokenBudgetExceeded as exc:
             report.usage = exc.usage
             final_status, message = (
