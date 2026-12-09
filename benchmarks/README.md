@@ -20,3 +20,20 @@ uv run python benchmarks/search_latency.py --origin http://127.0.0.1:8000 --roun
 ```
 
 One historical request at offset 10,000 returned an upstream HTTP 500. The receipt remains in the run history. The revised importer completed the same range by recursively splitting date windows. The observations cover one development session. Sustained availability, concurrent-user latency and the 30-day operations target remain unmeasured.
+
+
+## Ranked retrieval
+
+The six English questions in `research_retrieval.py` each have one known arXiv target among 13,204 papers with embeddings. Hit@10 counts targets in the first ten positions. MRR@10 averages reciprocal rank, assigning zero to misses.
+
+| Retriever | Hit@10 | MRR@10 | Median request |
+| --- | ---: | ---: | ---: |
+| Full text | 4/6 | 0.583 | 58.1 ms |
+| Semantic | 5/6 | 0.833 | 13.7 ms |
+| Hybrid | 5/6 | 0.708 | 60.7 ms |
+
+All three missed the AmphionLive target. This hand-selected known-item check measures retrieval on these questions. A broader relevance and citation-support evaluation remains open.
+
+```sh
+uv run python benchmarks/research_retrieval.py --origin http://127.0.0.1:8000
+```

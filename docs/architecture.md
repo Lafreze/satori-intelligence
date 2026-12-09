@@ -53,3 +53,12 @@ Each export is a full snapshot in a new directory. Personal collection content s
 | `GET /analytics?days=30` | Collection quality and publication volume over 1–90 UTC days |
 
 The system is designed for one local workspace. The front end renders source text without executing markup. Original-source links are validated during normalization. Search uses bound parameters. The API and web containers bind to loopback. The database has no published port.
+
+
+## Ranked search and research projects
+
+`GET /api/v1/search/ranked` accepts a query, mode, source, topic and date bounds. PostgreSQL indexes a stored English tsvector. The research worker indexes current title and abstract text using a checksum-pinned 256-dimensional CPU encoder. A model or ingestion revision mismatch excludes the obsolete vector until it is rebuilt. Semantic retrieval uses exact cosine distances with pgvector. Hybrid search combines up to 50 candidates per channel with reciprocal rank fusion (k = 60). The API includes channel ranks and eligible/indexed totals. [Encoder model card](https://huggingface.co/minishlab/potion-base-8M) · [pgvector](https://github.com/pgvector/pgvector)
+
+`POST /api/v1/research` accepts an idempotency UUID and returns a durable project. `GET /api/v1/research/{id}/events` streams the timeline with resumable event IDs. The detail, timeline and report endpoints also support polling. A PostgreSQL advisory lock coordinates workers. Cancellation is checked at each persisted transition. An interrupted model call goes to review and requires an explicit rerun.
+
+Evidence snapshots preserve document identity, revision, receipt, raw checksum, field and quote offsets. Before synthesis the worker re-parses the archived input and checks the passage against that original revision. The report retains the text even when a document is later updated. An optional single model call uses an output cap of 128–1600 tokens. Invalid references, interrupted generation and an empty scope have explicit outcomes. The interface distinguishes model interpretations from source text. Excerpt verification does not evaluate factual entailment.

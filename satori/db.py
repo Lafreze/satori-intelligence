@@ -4,7 +4,8 @@ import os
 from functools import cache
 
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from pgvector.sqlalchemy import Vector
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
 
 metadata = sa.MetaData()
 timestamp = sa.DateTime(timezone=True)
@@ -40,6 +41,14 @@ documents = sa.Table(
     sa.Column("version", sa.Integer, nullable=False),
     sa.Column("title", sa.Text, nullable=False),
     sa.Column("attributes", JSONB, nullable=False, server_default="{}"),
+    sa.Column(
+        "search_vector",
+        TSVECTOR,
+        sa.Computed(
+            "to_tsvector('english'::regconfig, (title || ' '::text) || abstract)",
+            persisted=True,
+        ),
+    ),
     sa.Column("abstract", sa.Text, nullable=False),
     sa.Column("authors", ARRAY(sa.Text), nullable=False),
     sa.Column("topics", ARRAY(sa.Text), nullable=False),
@@ -75,6 +84,50 @@ snapshots = sa.Table(
     sa.Column("stars", sa.Integer, nullable=False),
     sa.Column("forks", sa.Integer, nullable=False),
     sa.Column("open_issues", sa.Integer, nullable=False),
+)
+
+
+embeddings = sa.Table(
+    "document_embeddings",
+    metadata,
+    sa.Column(
+        "document_id",
+        sa.ForeignKey("documents.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    sa.Column("run_id", sa.ForeignKey("ingestion_runs.id"), nullable=False),
+    sa.Column("model", sa.Text, nullable=False),
+    sa.Column("embedding", Vector(256), nullable=False),
+)
+
+sa.Index("ix_documents_search_text", documents.c.search_vector, postgresql_using="gin")
+
+
+projects = sa.Table(
+    "research_projects",
+    metadata,
+    sa.Column("id", sa.Integer, primary_key=True),
+    sa.Column("request_key", sa.Uuid, unique=True),
+    sa.Column("question", sa.Text, nullable=False),
+    sa.Column("settings", JSONB, nullable=False),
+    sa.Column("status", sa.Text, nullable=False),
+    sa.Column("created_at", timestamp, server_default=sa.func.now(), nullable=False),
+    sa.Column("updated_at", timestamp, server_default=sa.func.now(), nullable=False),
+    sa.Column("report", JSONB),
+)
+events = sa.Table(
+    "research_events",
+    metadata,
+    sa.Column("id", sa.Integer, primary_key=True),
+    sa.Column(
+        "project_id",
+        sa.ForeignKey("research_projects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    sa.Column("status", sa.Text, nullable=False),
+    sa.Column("message", sa.Text, nullable=False),
+    sa.Column("created_at", timestamp, server_default=sa.func.now(), nullable=False),
 )
 
 

@@ -1,0 +1,140 @@
+import asyncio
+from typing import Annotated
+
+import sqlalchemy as sa
+from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi.responses import StreamingResponse
+
+from satori import db
+from satori.reports import configured_model
+from satori.research import (
+    TERMINAL,
+    Event,
+    Interrupted,
+    Project,
+    Report,
+    ResearchRequest,
+    create,
+    transition,
+)
+from satori.retrieval import Mode, Ranking, Scope, rank
+
+router = APIRouter(prefix="/api/v1")
+
+
+class RankedQuery(Scope):
+    q: Annotated[str, Query(min_length=1, max_length=500)]
+    limit: Annotated[int, Query(ge=1, le=50)] = 10
+    mode: Mode = "hybrid"
+
+
+@router.get("/search/ranked")
+def ranked(params: Annotated[RankedQuery, Query()]) -> Ranking:
+    return rank(db.engine(), params.q, params, params.limit, params.mode)
+
+
+@router.get("/research/config")
+def config() -> dict[str, str | None]:
+    return {"synthesis_model": configured_model()}
+
+
+@router.post("/research", status_code=202)
+def submit(request: ResearchRequest) -> Project:
+    try:
+        return create(db.engine(), request)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@router.get("/research")
+def projects() -> list[Project]:
+    fields = [db.projects.c[key] for key in Project.model_fields if key != "has_report"]
+    fields.append(db.projects.c.report.is_not(None).label("has_report"))
+    with db.engine().connect() as conn:
+        rows = conn.execute(
+            sa.select(*fields).order_by(db.projects.c.id.desc()).limit(100)
+        ).mappings()
+        return [Project(**row) for row in rows]
+
+
+def lookup(project_id: int):
+    with db.engine().connect() as conn:
+        row = (
+            conn.execute(sa.select(db.projects).where(db.projects.c.id == project_id))
+            .mappings()
+            .first()
+        )
+    if row is None:
+        raise HTTPException(404, "Research project not found")
+    return row
+
+
+@router.get("/research/{project_id}")
+def project(project_id: int) -> Project:
+    row = lookup(project_id)
+    return Project(**row, has_report=row["report"] is not None)
+
+
+@router.get("/research/{project_id}/report")
+def report(project_id: int) -> Report:
+    row = lookup(project_id)
+    if row["report"] is None or row["status"] not in TERMINAL:
+        raise HTTPException(409, "No finished report available")
+    return Report(**row["report"])
+
+
+@router.post("/research/{project_id}/cancel")
+def cancel(project_id: int) -> Project:
+    lookup(project_id)
+    try:
+        transition(db.engine(), project_id, "Cancelled", "Cancelled by workspace user.")
+    except Interrupted:
+        pass
+    return project(project_id)
+
+
+def history(project_id: int, after: int) -> list[Event]:
+    with db.engine().connect() as conn:
+        rows = conn.execute(
+            sa.select(db.events)
+            .where(db.events.c.project_id == project_id, db.events.c.id > after)
+            .order_by(db.events.c.id)
+        ).mappings()
+        return [Event(**row) for row in rows]
+
+
+@router.get("/research/{project_id}/timeline")
+def timeline(project_id: int) -> list[Event]:
+    lookup(project_id)
+    return history(project_id, 0)
+
+
+@router.get("/research/{project_id}/events")
+async def events(
+    project_id: int, request: Request, after: int = 0
+) -> StreamingResponse:
+    initial = await asyncio.to_thread(lookup, project_id)
+    try:
+        cursor = max(after, int(request.headers.get("last-event-id", "0")))
+    except ValueError as exc:
+        raise HTTPException(422, "Invalid event cursor") from exc
+
+    async def stream():
+        nonlocal cursor
+        while not await request.is_disconnected():
+            batch = await asyncio.to_thread(history, project_id, cursor)
+            for event in batch:
+                cursor = event.id
+                yield f"id: {cursor}\ndata: {event.model_dump_json()}\n\n"
+                if event.status in TERMINAL:
+                    return
+            if initial["status"] in TERMINAL:
+                return
+            yield ": heartbeat\n\n"
+            await asyncio.sleep(1)
+
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

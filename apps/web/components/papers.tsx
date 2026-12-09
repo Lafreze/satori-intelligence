@@ -1,11 +1,18 @@
+import type { Ranking } from "@/lib/research";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FileText, ScanLine } from "lucide-react";
 import { date, type Paper, subject, sourceName, recordPath } from "@/lib/api";
 
-export function PaperList({ papers }: { papers: Paper[] }) {
+export function PaperList({
+  papers,
+  ranking,
+}: {
+  papers: Paper[];
+  ranking?: Ranking;
+}) {
   return (
     <div className="paper-list">
-      {papers.map((paper) => (
+      {papers.map((paper, index) => (
         <article className="paper-row" key={paper.id}>
           <span className="paper-icon">
             <FileText size={19} strokeWidth={1.5} />
@@ -20,6 +27,18 @@ export function PaperList({ papers }: { papers: Paper[] }) {
               <Link href={recordPath(paper)}>{paper.title}</Link>
             </h3>
             {paper.abstract && <p>{paper.abstract}</p>}
+            {ranking && (
+              <small className="subnote">
+                {[
+                  ranking.hits[index].lexical_rank &&
+                    "Full text #" + ranking.hits[index].lexical_rank,
+                  ranking.hits[index].semantic_rank &&
+                    "Semantic #" + ranking.hits[index].semantic_rank,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+            )}
             {paper.saved && (
               <small className="subnote">
                 Saved{paper.tags?.length ? " · " + paper.tags.join(", ") : ""}

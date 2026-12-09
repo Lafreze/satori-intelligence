@@ -1,0 +1,46 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+const base = () =>
+  (process.env.API_BASE_URL || "http://127.0.0.1:8000") + "/api/v1/research";
+export async function submitResearch(
+  _previous: string,
+  form: FormData,
+): Promise<string> {
+  const value = (k: string) => String(form.get(k) ?? "").trim();
+  if (value("since") && value("until") && value("since") > value("until"))
+    return "Choose an end date after the start date.";
+  let id: number;
+  try {
+    const response = await fetch(base(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question: value("question"),
+        request_key: value("request_key"),
+        max_output_tokens: Number(value("budget") || "700"),
+        source: value("source") || null,
+        since: value("since") || null,
+        until: value("until") || null,
+        max_sources: Number(value("max_sources")),
+        synthesis: value("method") === "model",
+        language: value("language") || "English",
+      }),
+    });
+    if (!response.ok)
+      return "Could not submit the request. Check the question, dates and model settings.";
+    id = (await response.json()).id;
+  } catch {
+    return "The research API is unavailable.";
+  }
+  revalidatePath("/research");
+  redirect("/research/" + id);
+}
+export async function cancelResearch(id: number) {
+  if (!Number.isSafeInteger(id)) return;
+  const response = await fetch(base() + "/" + id + "/cancel", {
+    method: "POST",
+  });
+  if (!response.ok) throw new Error("Could not cancel the research project");
+  revalidatePath("/research/" + id);
+}

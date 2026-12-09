@@ -90,3 +90,45 @@ test("inspect analytics across date windows", async ({ page }) => {
     page.getByRole("heading", { name: "Publications in the index" }),
   ).toBeVisible();
 });
+
+test("compare retrieval modes in the scoped index", async ({ page }) => {
+  await page.goto("/search");
+  await page.getByLabel("Search records").fill("memory retrieval");
+  await page.getByLabel("Data source").selectOption("arxiv");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.locator(".section-head")).toContainText(
+    "Semantic coverage",
+  );
+  await expect(page.locator(".paper-row").first()).toContainText("Full text #");
+  await page.getByLabel("Retrieval method").selectOption("semantic");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.locator(".paper-row").first()).toContainText("Semantic #");
+  await expect(page.locator(".paper-list")).not.toContainText("Full text #");
+});
+
+test("submit a project and follow a verified excerpt", async ({ page }) => {
+  await page.goto("/research");
+  await page
+    .getByLabel("Research question")
+    .fill("How do agents retrieve information from memory?");
+  await page.getByRole("combobox", { name: "Source", exact: true }).selectOption("arxiv");
+  await page.getByLabel("Evidence limit").fill("2");
+  await page.getByRole("button", { name: "Start research" }).click();
+  await expect(page).toHaveURL(/\/research\/\d+$/);
+  await expect(
+    page.getByRole("heading", { name: "Research report" }),
+  ).toBeVisible({ timeout: 20000 });
+  const source = page.locator(".evidence").first();
+  await expect(source.locator("blockquote")).not.toBeEmpty();
+  await expect(
+    source.getByRole("link", { name: "Open original" }),
+  ).toHaveAttribute("href", /^https:\/\/arxiv.org\/abs\//);
+  await source.locator("summary").click();
+  await expect(source.getByText("Raw SHA-256")).toBeVisible();
+  await page
+    .getByRole("link", { name: "Run again with these settings" })
+    .click();
+  await expect(page.getByLabel("Research question")).toHaveValue(
+    "How do agents retrieve information from memory?",
+  );
+});

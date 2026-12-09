@@ -1,6 +1,6 @@
 # Satori Intelligence
 
-A local-first research workspace for AI papers, open-source repositories and industry updates. Discover records across arXiv, GitHub and the Hugging Face blog, inspect their provenance and keep notes in a personal collection.
+A local-first research workspace for AI papers, open-source repositories and industry updates. Discover records across arXiv, GitHub and the Hugging Face blog, inspect their provenance and keep notes in a personal collection. Ask a question in Research to retrieve ranked evidence and save a report with traceable quotations.
 
 ![Satori Intelligence multi-source research workspace](docs/workspace.png)
 
@@ -26,6 +26,7 @@ Keep the generated password with the existing database volume. For a custom quer
 ## Read and inspect
 
 - **Overview and search** combine all three sources. Papers, repositories and industry updates also have dedicated filtered indexes.
+- **Research** combines lexical and semantic retrieval, scopes a question by source and date, and preserves the original quotes. Follow live progress, cancel an active request or rerun a project with different settings. Select model synthesis for cited findings in English, Chinese or Japanese when a compatible model is configured.
 - **Source records** link to the original and include publication, update and ingestion times. Repository records include language, license and historical star, fork and issue counts.
 - **Knowledge** saves a reference to a record together with personal notes and tags. Search the collection by title, description, note or tag.
 - **Analytics and ingestion runs** show observed publication volume, collection quality, raw checksums and validation issues.
@@ -40,11 +41,25 @@ docker compose run --rm worker python -m satori.worker --replay 1
 For an offline smoke run, start the web service and import the explicitly synthetic fixtures. Use a separate Compose project to keep fixture papers in a separate volume.
 
 ```sh
-WEB_PORT=3001 API_PORT=8001 docker compose -p satori-fixture up --build -d web
+WEB_PORT=3001 API_PORT=8001 docker compose -p satori-fixture up --build -d web research-worker
 docker compose -p satori-fixture run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --file /fixtures/synthetic.atom
 docker compose -p satori-fixture run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --source github --file /fixtures/synthetic-repo.json
 docker compose -p satori-fixture run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --source rss --file /fixtures/synthetic.rss
 ```
+
+## Railway deployment
+
+Deploy PostgreSQL with the `pgvector/pgvector:pg17` image and mount a persistent volume at `/var/lib/postgresql/data`. Set `POSTGRES_DB`, `POSTGRES_USER`, a generated `POSTGRES_PASSWORD` and `PGDATA=/var/lib/postgresql/data/pgdata`. Connect the three Python services to that database over the private network with the same credentials and `POSTGRES_HOST`.
+
+| Service | Build directory | Runtime |
+| --- | --- | --- |
+| api | repository root | Image default on port 8000, pre-deploy command `alembic upgrade head`, health check `/api/v1/health` |
+| research-worker | repository root | `python -m satori.research` |
+| ingestion-worker | repository root | `python -m satori.worker` |
+| web | `apps/web` | Set `PORT=3000`, `HOSTNAME=0.0.0.0`, `API_BASE_URL=http://api.railway.internal:8000` and a generated `WORKSPACE_PASSWORD`. Add the HTTPS domain to this service. Sign in as `satori`. |
+| synthesis | `deploy/synthesis` | Optional private llama.cpp endpoint on port 8080, with a checksum-verified Qwen2.5 1.5B model |
+
+For model-assisted reports set `RESEARCH_MODEL_URL=http://synthesis.railway.internal:8080/v1` and `RESEARCH_MODEL=qwen2.5-1.5b-instruct-q4_k_m` on the API and research worker. An alternative OpenAI-compatible endpoint needs support for JSON response mode. Set its optional `RESEARCH_MODEL_KEY` on the research worker. Selecting synthesis sends the question, passage titles and excerpts to that endpoint. The default evidence brief runs entirely in the application.
 
 ## Historical backfill and analysis
 
@@ -88,12 +103,13 @@ Python 3.11, uv, Node.js 24 and pnpm 10 are used in CI. For development outside 
 
 ```sh
 uv sync --frozen --python 3.11
+uv run python -m satori.embeddings --prepare
 uv run alembic upgrade head
 uv run python -m satori.worker --once
 uv run uvicorn satori.api:app --reload
 ```
 
-In a second terminal, start the web app. Its server connects to the API on port 8000 by default. Set `API_BASE_URL` to override the origin.
+In another terminal, run `uv run python -m satori.research` for continuous embedding updates and queued projects. The first Docker build downloads and verifies the encoder automatically. Start the web app in its own terminal. Its server connects to the API on port 8000 by default. Set `API_BASE_URL` to override the origin.
 
 ```sh
 cd apps/web
@@ -118,6 +134,6 @@ The [acceptance measurements](benchmarks/README.md) record the dataset, replay r
 
 This release covers the multi-source intelligence feed, single-user knowledge collection and local data exports. Daily arXiv discovery polls a bounded recent batch. Historical backfill fills larger windows. GitHub history starts with the first observation of each configured repository. An RSS source can expose only the records currently in its feed.
 
-Search uses literal keywords. Hybrid retrieval, model-generated analysis and evidence-grounded research projects form the next research milestone. A sustained 30-day operations baseline requires a continuously running deployment.
+Ranked search uses English metadata and a CPU encoder. Research uses titles and abstracts or feed descriptions. Its citation checks establish the origin of each excerpt. Readers can assess how well it supports an interpretation. The next planned feature is recurring Watchtower research. A sustained 30-day operations baseline requires a continuously running deployment.
 
 See the [architecture notes](docs/architecture.md) for data contracts, failure handling and API routes. arXiv descriptive metadata is available under CC0. Original article licenses apply to paper content. The worker retrieves metadata and links to the versioned abstract page. [arXiv API Terms of Use](https://info.arxiv.org/help/api/tou.html)

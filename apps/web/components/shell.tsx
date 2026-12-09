@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   Search,
+  Telescope,
   GitFork,
   Rss,
   Bookmark,
@@ -27,6 +28,7 @@ const links = [
   { path: "/repositories", label: "Repositories", icon: GitFork },
   { path: "/industry", label: "Industry", icon: Rss },
   { path: "/search", label: "Search", icon: Search },
+  { path: "/research", label: "Research", icon: Telescope },
   { path: "/knowledge", label: "Knowledge", icon: Bookmark },
   { path: "/analytics", label: "Analytics", icon: Layers3 },
   { path: "/activity", label: "Ingestion runs", icon: Activity },

@@ -1,3 +1,4 @@
+import type { Ranking } from "@/lib/research";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import {
@@ -45,16 +46,49 @@ export async function Index({
   const query = new URLSearchParams({ q, topic, page: String(page) });
   if (selected) query.set("source", selected);
   if (view === "knowledge") query.set("saved", "true");
-  const [feed, data] = await Promise.all([
-    read<Feed>("documents?" + query),
+  const mode =
+    typeof params.mode === "string" &&
+    ["literal", "lexical", "semantic"].includes(params.mode)
+      ? params.mode
+      : "hybrid";
+  const ranked = view === "search" && q.trim() && mode !== "literal";
+  const [result, data] = await Promise.all([
+    ranked
+      ? read<Ranking>(
+          "search/ranked?" +
+            new URLSearchParams({
+              q,
+              topic,
+              mode,
+              limit: "20",
+              ...(selected ? { source: selected } : {}),
+            }),
+        )
+      : read<Feed>("documents?" + query),
     read<Overview>("overview" + (selected ? "?source=" + selected : "")),
   ]);
+  const ranking = "hits" in result ? result : null;
+  const feed: Feed =
+    "items" in result
+      ? result
+      : {
+          items: result.hits.map((h) => h.document),
+          total: result.hits.length,
+          page: 1,
+          page_size: 20,
+        };
   const last = Math.max(1, Math.ceil(feed.total / feed.page_size));
   function href(to: number) {
     return (
       path +
       "?" +
-      new URLSearchParams({ q, topic, source: selected, page: String(to) })
+      new URLSearchParams({
+        q,
+        topic,
+        mode,
+        source: selected,
+        page: String(to),
+      })
     );
   }
   return (
@@ -100,6 +134,14 @@ export async function Index({
             </option>
           ))}
         </select>
+        {view === "search" && (
+          <select aria-label="Retrieval method" name="mode" defaultValue={mode}>
+            <option value="hybrid">Hybrid ranking</option>
+            <option value="lexical">Full text</option>
+            <option value="semantic">Semantic</option>
+            <option value="literal">Literal keyword</option>
+          </select>
+        )}
         <Button type="submit">Search</Button>
         {(q || topic || choice) && (
           <Link className="text-link" href={path}>
@@ -110,6 +152,7 @@ export async function Index({
       <section className="panel">
         <div className="section-head">
           <h2>
+            {ranking ? "Top " : ""}
             {feed.total}{" "}
             {feed.total === 1
               ? noun
@@ -118,20 +161,27 @@ export async function Index({
                 : noun + "s"}
           </h2>
           <span className="subnote">
-            {view === "knowledge"
-              ? "Recently saved first"
-              : "Latest updated first"}
+            {ranking
+              ? mode === "lexical"
+                ? "Full-text rank"
+                : "Semantic coverage · " +
+                  ranking.indexed +
+                  "/" +
+                  ranking.eligible
+              : view === "knowledge"
+                ? "Recently saved first"
+                : "Latest updated first"}
           </span>
         </div>
         {feed.items.length ? (
-          <PaperList papers={feed.items} />
+          <PaperList papers={feed.items} ranking={ranking ?? undefined} />
         ) : (
           <Empty
             path={path}
             filtered={Boolean(q || topic || choice || page > 1)}
           />
         )}
-        {(last > 1 || page > 1) && (
+        {!ranking && (last > 1 || page > 1) && (
           <div className="pagination">
             {page > 1 && (
               <Link href={href(Math.min(page - 1, last))}>
