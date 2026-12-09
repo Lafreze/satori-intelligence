@@ -1,50 +1,55 @@
-# Phase 1 architecture
+# Workspace architecture
 
-## Implementation plan
+Next.js renders the private research workspace. Server components read FastAPI and server actions submit collection edits. A separate Python process collects public source metadata. PostgreSQL with pgvector holds operational state. DuckDB builds portable analysis snapshots.
 
-1. Migrate a PostgreSQL schema for intake runs, original Atom bytes and normalized papers. Verify parsing, replay and revision ordering against a real database.
-2. Publish the read API and connect a Next.js workspace to it. Exercise the complete reader workflow in Chromium.
-3. Package the same services for Compose and run migration, integration and browser checks in CI.
+## Intake and recovery
 
-## Decisions and assumptions
+Each daily cycle requests one latest arXiv page, one GitHub REST response per configured repository and the Hugging Face blog RSS feed. A failed source gets its own receipt, so remaining sources can complete. Live URLs are constructed by the connectors. GitHub authentication uses an optional read-only token. Conditional requests reuse the archived body when a source responds with HTTP 304. The worker honors rate-limit delays and retries transient failures. [GitHub repository API](https://docs.github.com/en/rest/repos/repos#get-a-repository) · [arXiv API terms](https://info.arxiv.org/help/api/tou.html)
 
-A single-user, local workspace runs one FastAPI read service and one scheduled Python worker sharing the same domain model. The initial source is the arXiv metadata API. A polling cycle imports the most recently updated matching records in one bounded request. This first slice supports discovery and source inspection. Historical backfill and additional sources are later milestones.
+A PostgreSQL advisory lock serializes intake. Commit the running receipt first, then save the exact response bytes and SHA-256 before parsing. Invalid entries retain their positions in the archived payload. The worker atomically applies valid documents and finalizes run counts. It recovers abandoned receipts when it next obtains the lock.
 
-Store exact Atom bytes in PostgreSQL for transactional durability and simple backups at this volume. SHA-256 identifies a payload, and each run preserves its query, fetch time and payload reference. Source abstracts are attributed to authors. No model-generated assertions enter the feed.
+An arXiv ID identifies a paper across revisions. An immutable GitHub repository ID survives renames. An RSS GUID identifies an item within the configured publisher feed, with its canonical link as fallback. Revisions compare source version and update time. For equal source timestamps, repository or RSS metadata can change on a subsequent observation. Replaying an old receipt retains its original observation identity. Cross-source matches remain separate records.
 
-## Collection and recovery
+## Historical collection
 
-1. A session-level PostgreSQL advisory lock serializes ingestion on this database. The worker marks an abandoned running job as failed before beginning a new one.
-2. Commit a running receipt, then request one bounded Atom page. The connector waits at least three seconds before each live request, uses a single connection at a time, and retries transient errors with backoff. A server-specified retry delay extends the wait. Operators running other arXiv clients must coordinate their combined traffic. [arXiv API Terms of Use](https://info.arxiv.org/help/api/tou.html)
-3. Store the exact successful response under its SHA-256 checksum and attach it to the run in one transaction. A network failure retains a failed receipt. A malformed Atom payload remains available for diagnosis.
-4. Parse XML with DTDs and entities disabled. Validate each record with Pydantic, including its versioned arXiv identifier, timezone-aware timestamps, authors and categories. Invalid entries receive a structured issue with the entry position in the archived payload.
-5. Upsert valid papers and finalize counts in the same transaction. The unique key is the pair of source and versionless external ID. An incoming revision replaces the current row only when its version and source update time sort later. Replaying older input preserves the latest record and its provenance.
-6. Completed, partial and failed receipts are readable through the API. On process interruption PostgreSQL rolls back the unfinished transaction and releases the lock. The next run finalizes the interrupted receipt. A run with an archived payload can be replayed offline.
+Backfill sorts by submission time within a closed, inclusive UTC date window. The requested query, dates, page size and offset determine a page URL. Its completed receipt and archived OpenSearch metadata form the durable checkpoint. A failed or partial page is retried on the next invocation. A page budget bounds new requests per command. The importer splits windows above 10,000 matches into disjoint date ranges to avoid deep upstream offsets. A single day above that threshold requires a narrower query. Newly revised or recategorized source records can change a historical result set. The source does not offer snapshot isolation. [arXiv API manual](https://info.arxiv.org/help/api/user-manual.html)
 
-## Storage and trust boundaries
+## Tables and time semantics
 
 | Table | Contents |
 | --- | --- |
-| `raw_objects` | Original response bytes and content-addressed key |
-| `ingestion_runs` | Request URL, lifecycle, timestamps, counts, structured errors and raw response key |
-| `documents` | Current normalized paper, original abstract, authors, versioned source URL, source timestamps, ingestion timestamp, categories and originating run |
+| `raw_objects` | Original Atom, JSON or RSS bytes keyed by SHA-256 |
+| `ingestion_runs` | Request, timestamps, status, counts, structured issues, raw key, ETag and original receipt for replays |
+| `documents` | Current normalized record, source ID, canonical link, provider timestamps, attributes and originating receipt |
+| `repo_snapshots` | Stars, forks and open issues per document and original observation run |
+| `bookmarks` | Personal notes, tags and saved time keyed by document ID |
 
-All normalized text is untrusted. React renders it as text. Source links are constructed from validated arXiv IDs. Rendering a paper makes no fetches to URLs embedded in its abstract. The API uses bound SQL parameters. Credentials enter containers through environment variables. The application is intended for a single local operator.
+Source update time orders discovery. Collection views order by save time. The analytics page groups publications or repository creations by UTC date. Intake success is the fraction of finished live requests with completed status in the selected period. Historical backfill contributes requests. Local files and identified replays are excluded. Receipts created before migration 0002 lack replay lineage and can include earlier replays.
 
-The initial migration enables pgvector. This release uses literal keyword search. Embeddings, model providers and a research agent can be introduced after retrieval quality can be measured. The archive, connector and writer run without FastAPI or a browser.
+## Portable local data
+
+The export command uses one read-only, repeatable-read PostgreSQL transaction. It verifies every archived checksum, streams source tables into typed Parquet files and aggregates those files with DuckDB. The staging directory becomes visible at its final name after the manifest and all datasets have been written.
+
+| Layer | Datasets |
+| --- | --- |
+| Bronze | Original bytes keyed by SHA-256 |
+| Silver | Normalized documents, ingestion receipts and historical repository observations |
+| Gold | Daily publication counts by source and primary topic, and intake totals grouped by source and status |
+
+Each export is a full snapshot in a new directory. Personal collection content stays in PostgreSQL. Join the silver files through document IDs and run IDs, then resolve a raw response through its checksum. Use PostgreSQL backups for application recovery.
 
 ## HTTP surface
 
-| Method and route | Response |
+| Method and route under `/api/v1` | Response or operation |
 | --- | --- |
-| `GET /api/v1/health` | Readiness check against the migrated database |
-| `GET /api/v1/overview` | Counts grouped by primary category and the latest ingestion receipt |
-| `GET /api/v1/documents` | Items, total, page and page size. Optional title/abstract query and primary-topic filter |
-| `GET /api/v1/documents/{id}` | Normalized paper and provenance |
-| `GET /api/v1/runs` | Recent receipts, newest first, with per-entry errors and raw SHA-256 |
+| `GET /health` | Database readiness |
+| `GET /overview` | Index counts, source coverage, primary categories and latest receipt |
+| `GET /documents`, `GET /search` | Paginated literal keyword search with `source`, `topic`, `saved`, `page` and `page_size` |
+| `GET /documents/{id}` | Current normalized record, collection state and provenance |
+| `GET /repositories/{id}/snapshots` | Timestamped repository observations, newest first |
+| `GET /runs` | Recent receipts, error stages and raw checksums |
+| `PUT /collections/default/items/{id}` | Save a record, optionally set note and tags |
+| `DELETE /collections/default/items/{id}` | Remove the collection reference |
+| `GET /analytics?days=30` | Collection quality and publication volume over 1–90 UTC days |
 
-Page numbers begin at one. Page size defaults to 10 and is capped at 100. The feed sorts by source update time and then by internal ID for ties. Date labels use UTC. The API is read-only. The worker CLI owns imports and replays.
-
-## Validation
-
-Pytest exercises raw-byte retention, concurrent replay, stale revisions, invalid input, source failures, rate-limit retries, pagination and filtering. Browser tests exercise the production interface on desktop and mobile with a live API. CI starts Compose and imports a synthetic feed so the integration suite can run independently of arXiv availability.
+The system is designed for one local workspace. The front end renders source text without executing markup. Original-source links are validated during normalization. Search uses bound parameters. The API and web containers bind to loopback. The database has no published port.

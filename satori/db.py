@@ -4,7 +4,7 @@ import os
 from functools import cache
 
 import sqlalchemy as sa
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 
 metadata = sa.MetaData()
 timestamp = sa.DateTime(timezone=True)
@@ -23,6 +23,8 @@ runs = sa.Table(
     sa.Column("started_at", timestamp, nullable=False, server_default=sa.func.now()),
     sa.Column("finished_at", timestamp),
     sa.Column("status", sa.Text, nullable=False),
+    sa.Column("replay_of", sa.ForeignKey("ingestion_runs.id")),
+    sa.Column("etag", sa.Text),
     sa.Column("raw_sha256", sa.ForeignKey("raw_objects.sha256")),
     sa.Column("applied", sa.Integer, nullable=False, server_default="0"),
     sa.Column("unchanged", sa.Integer, nullable=False, server_default="0"),
@@ -37,6 +39,7 @@ documents = sa.Table(
     sa.Column("type", sa.Text, nullable=False),
     sa.Column("version", sa.Integer, nullable=False),
     sa.Column("title", sa.Text, nullable=False),
+    sa.Column("attributes", JSONB, nullable=False, server_default="{}"),
     sa.Column("abstract", sa.Text, nullable=False),
     sa.Column("authors", ARRAY(sa.Text), nullable=False),
     sa.Column("topics", ARRAY(sa.Text), nullable=False),
@@ -49,6 +52,29 @@ documents = sa.Table(
     sa.Column("schema_version", sa.Integer, nullable=False, server_default="1"),
     sa.UniqueConstraint("source", "external_id", name="uq_documents_source_id"),
     sa.Index("ix_documents_updated_id", "updated_at", "id"),
+)
+
+
+bookmarks = sa.Table(
+    "bookmarks",
+    metadata,
+    sa.Column(
+        "document_id",
+        sa.ForeignKey("documents.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    sa.Column("saved_at", timestamp, nullable=False, server_default=sa.func.now()),
+    sa.Column("note", sa.Text, nullable=False, server_default=""),
+    sa.Column("tags", ARRAY(sa.Text), nullable=False, server_default="{}"),
+)
+snapshots = sa.Table(
+    "repo_snapshots",
+    metadata,
+    sa.Column("document_id", sa.ForeignKey("documents.id"), primary_key=True),
+    sa.Column("run_id", sa.ForeignKey("ingestion_runs.id"), primary_key=True),
+    sa.Column("stars", sa.Integer, nullable=False),
+    sa.Column("forks", sa.Integer, nullable=False),
+    sa.Column("open_issues", sa.Integer, nullable=False),
 )
 
 

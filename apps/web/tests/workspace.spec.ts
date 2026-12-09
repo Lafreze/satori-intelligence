@@ -1,16 +1,20 @@
 import { test, expect } from "@playwright/test";
-test("open a sourced paper from the brief", async ({ page }) => {
+test("open a sourced record from the brief", async ({ page }) => {
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "Intelligence brief" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Read paper" }).click();
+  const title = await page.locator(".feature h2").innerText();
+  await page.locator(".feature-footer a").click();
   await expect(
-    page.getByRole("heading", { name: "Author abstract" }),
+    page.getByRole("heading", { level: 1, name: title }),
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: "Open original on arXiv" }),
-  ).toHaveAttribute("href", /^https:\/\/arxiv\.org\/abs\//);
+    page.getByRole("link", { name: /Open original on/ }),
+  ).toHaveAttribute(
+    "href",
+    /^https:\/\/(arxiv.org|github.com|huggingface.co)\//,
+  );
 });
 test("search, filter and clear the index", async ({ page }) => {
   await page.goto("/papers");
@@ -42,4 +46,47 @@ test("persist the theme and inspect a run on mobile", async ({ page }) => {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBeTruthy();
+});
+
+test("inspect repository observations and persist knowledge notes", async ({
+  page,
+}) => {
+  await page.goto("/repositories");
+  await page.locator(".paper-row h3 a").first().click();
+  await expect(
+    page.getByRole("heading", { name: "Repository observations" }),
+  ).toBeVisible();
+  const title = await page.locator("h1").innerText();
+  await page.getByRole("button", { name: "Save to collection" }).click();
+  await page.getByLabel("Research notes").fill("Review this repository");
+  await page.getByLabel("Tags, separated by commas").fill("review, code");
+  await page.getByRole("button", { name: "Save notes" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved to collection.");
+  await page.getByRole("link", { name: "Knowledge", exact: true }).click();
+  await page.getByRole("link", { name: title, exact: true }).click();
+  await expect(page.getByLabel("Research notes")).toHaveValue(
+    "Review this repository",
+  );
+  await page.getByRole("button", { name: "Remove from collection" }).click();
+  await expect(
+    page.getByRole("button", { name: "Save to collection" }),
+  ).toBeVisible();
+  await page.goto("/search?source=rss");
+  await expect(page.locator(".paper-row h3 a").first()).toBeVisible();
+});
+
+test("inspect analytics across date windows", async ({ page }) => {
+  await page.goto("/analytics");
+  await expect(
+    page.getByRole("heading", { name: "Collection quality" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "7 days", exact: true }).click();
+  await expect(page).toHaveURL(/days=7/);
+  await expect(page.getByRole("link", { name: "7 days" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Publications in the index" }),
+  ).toBeVisible();
 });

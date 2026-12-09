@@ -1,4 +1,4 @@
-import { read, type Run } from "@/lib/api";
+import { read, sourceName, type Run } from "@/lib/api";
 export const metadata = { title: "Ingestion runs" };
 export default async function Activity() {
   const runs = await read<Run[]>("runs");
@@ -21,7 +21,9 @@ export default async function Activity() {
         {runs.map((run) => (
           <details key={run.id} className="run">
             <summary>
-              <b>arXiv · Run {run.id}</b>
+              <b>
+                {sourceName[run.source]} · Run {run.id}
+              </b>
               <span>
                 {new Date(run.started_at)
                   .toISOString()

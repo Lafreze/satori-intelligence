@@ -1,4 +1,16 @@
+export type Source = "arxiv" | "github" | "rss";
+export const sourceName: Record<Source, string> = {
+  arxiv: "arXiv",
+  github: "GitHub",
+  rss: "Hugging Face Blog",
+};
 export type Paper = {
+  source: Source;
+  type: "paper" | "repository" | "article";
+  attributes: Record<string, string | number | boolean | null>;
+  saved: boolean;
+  note: string | null;
+  tags: string[] | null;
   id: number;
   external_id: string;
   version: number;
@@ -15,6 +27,7 @@ export type Paper = {
   schema_version: number;
 };
 export type Run = {
+  source: Source;
   id: number;
   status: string;
   started_at: string;
@@ -26,6 +39,7 @@ export type Run = {
   errors: { stage: string; message: string; entry?: number }[];
 };
 export type Overview = {
+  sources: Partial<Record<Source, number>>;
   total: number;
   topics: { name: string; count: number }[];
   latest_run: Run | null;
@@ -71,3 +85,13 @@ const subjects: Record<string, string> = {
   "stat.ML": "Machine learning (statistics)",
 };
 export const subject = (code: string) => subjects[code] || code;
+
+export const recordPath = (doc: Paper) =>
+  (doc.source === "arxiv" ? "/papers/" : "/documents/") + doc.id;
+export type Snapshot = {
+  run_id: number;
+  observed_at: string;
+  stars: number;
+  forks: number;
+  open_issues: number;
+};

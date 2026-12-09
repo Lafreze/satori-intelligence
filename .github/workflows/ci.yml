@@ -7,11 +7,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
         with:
           version: "0.13.1"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
       - run: npm install -g pnpm@10.34.9
@@ -26,6 +26,8 @@ jobs:
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
           docker compose up --build -d web
           docker compose run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --file /fixtures/synthetic.atom
+          docker compose run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --source github --file /fixtures/synthetic-repo.json
+          docker compose run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --source rss --file /fixtures/synthetic.rss
       - name: Verify schema and run PostgreSQL tests
         run: |
           docker compose exec -T api alembic check

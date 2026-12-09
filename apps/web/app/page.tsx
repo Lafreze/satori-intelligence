@@ -11,7 +11,14 @@ import {
 } from "lucide-react";
 import { Field } from "@/components/field";
 import { Coverage, Empty, PaperList } from "@/components/papers";
-import { read, date, type Feed, type Overview } from "@/lib/api";
+import {
+  read,
+  date,
+  sourceName,
+  recordPath,
+  type Feed,
+  type Overview,
+} from "@/lib/api";
 
 export default async function Dashboard() {
   const [feed, data] = await Promise.all([
@@ -41,10 +48,13 @@ export default async function Dashboard() {
           <div className="feature-footer">
             {lead ? (
               <>
-                <Link href={"/papers/" + lead.id}>
-                  Read paper <ArrowUpRight size={14} />
+                <Link href={recordPath(lead)}>
+                  {lead.type === "paper" ? "Read paper" : "View record"}{" "}
+                  <ArrowUpRight size={14} />
                 </Link>
-                <span>arXiv · {lead.primary_topic}</span>
+                <span>
+                  {sourceName[lead.source]} · {lead.primary_topic}
+                </span>
               </>
             ) : (
               <Link href="/activity">
@@ -57,7 +67,7 @@ export default async function Dashboard() {
       <div className="metrics">
         <Metric
           icon={<BookOpenText />}
-          label="Indexed papers"
+          label="Indexed records"
           value={data.total}
         />
         <Metric
@@ -75,7 +85,7 @@ export default async function Dashboard() {
         <section className="panel">
           <div className="section-head">
             <h2>Research feed</h2>
-            <Link className="text-link" href="/papers">
+            <Link className="text-link" href="/search">
               View index <ArrowRight size={14} />
             </Link>
           </div>
@@ -91,11 +101,17 @@ export default async function Dashboard() {
           <Coverage topics={data.topics} total={data.total} />
           <section className="panel source">
             <div className="section-head">
-              <h2>Data source</h2>
+              <h2>Data sources</h2>
               <Rss size={16} />
             </div>
-            <strong>arXiv</strong>
-            <p className="subnote">Paper metadata · Atom API</p>
+            <dl>
+              {(["arxiv", "github", "rss"] as const).map((source) => (
+                <div key={source}>
+                  <dt>{sourceName[source]}</dt>
+                  <dd>{data.sources[source] ?? 0}</dd>
+                </div>
+              ))}
+            </dl>
             <Link className="text-link" href="/activity">
               Ingestion history <ArrowRight size={14} />
             </Link>

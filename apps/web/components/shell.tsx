@@ -3,6 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  Search,
+  GitFork,
+  Rss,
+  Bookmark,
   BookOpen,
   ChevronRight,
   Compass,
@@ -20,6 +24,11 @@ import { Button } from "@/components/ui/button";
 const links = [
   { path: "/", label: "Overview", icon: Compass },
   { path: "/papers", label: "Paper index", icon: BookOpen },
+  { path: "/repositories", label: "Repositories", icon: GitFork },
+  { path: "/industry", label: "Industry", icon: Rss },
+  { path: "/search", label: "Search", icon: Search },
+  { path: "/knowledge", label: "Knowledge", icon: Bookmark },
+  { path: "/analytics", label: "Analytics", icon: Layers3 },
   { path: "/activity", label: "Ingestion runs", icon: Activity },
 ];
 function ThemeControl() {

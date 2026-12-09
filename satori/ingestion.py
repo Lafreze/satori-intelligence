@@ -2,16 +2,20 @@ import hashlib
 import json
 import logging
 from collections.abc import Callable
+from urllib.parse import parse_qs, urlsplit
 
 import sqlalchemy as sa
 from pydantic import ValidationError
 from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
-from satori.connectors.arxiv import entries, normalize
-from satori.schemas import Issue, Paper
+from satori.connectors import arxiv, github, rss
+from satori.connectors.http import Payload
+from satori.schemas import Issue, Source, SourceDocument
 
 logger = logging.getLogger(__name__)
+CONNECTORS = {"arxiv": arxiv, "github": github, "rss": rss}
+Loader = Callable[[], bytes | Payload]
 WORKER_LOCK = 730125
 
 
@@ -21,7 +25,7 @@ def record_error(stage: str, message: str, entry: int | None = None) -> dict:
     return issue
 
 
-def upsert(conn: sa.Connection, paper: Paper, run_id: int) -> bool:
+def upsert(conn: sa.Connection, paper: SourceDocument, run_id: int) -> bool:
     values = paper.model_dump() | {"run_id": run_id}
     stmt = insert(db.documents).values(**values)
     excluded = stmt.excluded
@@ -30,21 +34,69 @@ def upsert(conn: sa.Connection, paper: Paper, run_id: int) -> bool:
         db.documents.c.version,
         db.documents.c.updated_at,
     )
+    if paper.source != "arxiv":
+        # A poll can observe a changed star count or title with the same source date.
+        changed = sa.or_(
+            *(
+                excluded[k].is_distinct_from(db.documents.c[k])
+                for k in (
+                    "attributes",
+                    "title",
+                    "abstract",
+                    "topics",
+                    "authors",
+                    "canonical_url",
+                )
+            )
+        )
+        newer = sa.or_(
+            newer,
+            sa.and_(
+                excluded.updated_at == db.documents.c.updated_at,
+                excluded.run_id > db.documents.c.run_id,
+                changed,
+            ),
+        )
     merged = stmt.on_conflict_do_update(
         constraint="uq_documents_source_id",
         where=newer,
         set_={key: excluded[key] for key in values} | {"ingested_at": sa.func.now()},
     )
-    return conn.scalar(merged.returning(db.documents.c.id)) is not None
+    doc_id = conn.scalar(merged.returning(db.documents.c.id))
+    applied = doc_id is not None
+    if paper.source == "github":
+        if doc_id is None:
+            doc_id = conn.scalar(
+                sa.select(db.documents.c.id).where(
+                    db.documents.c.source == "github",
+                    db.documents.c.external_id == paper.external_id,
+                )
+            )
+        metrics = {
+            key: paper.attributes[key] for key in ("stars", "forks", "open_issues")
+        }
+        conn.execute(
+            insert(db.snapshots)
+            .values(document_id=doc_id, run_id=run_id, **metrics)
+            .on_conflict_do_nothing()
+        )
+    return applied
 
 
-def ingest(engine: sa.Engine, url: str, load: Callable[[], bytes]) -> int:
+def ingest(
+    engine: sa.Engine,
+    url: str,
+    load: Loader,
+    *,
+    source: Source = "arxiv",
+    replay_of: int | None = None,
+) -> int:
     """Serialize source access across processes. Commit the receipt before parsing."""
     with engine.connect() as conn:
         conn.execute(sa.text("SELECT pg_advisory_lock(:key)"), {"key": WORKER_LOCK})
         conn.commit()
         try:
-            return _run(conn, url, load)
+            return _run(conn, url, load, source, replay_of)
         finally:
             conn.rollback()
             conn.execute(
@@ -53,7 +105,9 @@ def ingest(engine: sa.Engine, url: str, load: Callable[[], bytes]) -> int:
             conn.commit()
 
 
-def _run(conn: sa.Connection, url: str, load: Callable[[], bytes]) -> int:
+def _run(
+    conn: sa.Connection, url: str, load: Loader, source: Source, replay_of: int | None
+) -> int:
     with conn.begin():
         conn.execute(
             db.runs.update()
@@ -72,7 +126,8 @@ def _run(conn: sa.Connection, url: str, load: Callable[[], bytes]) -> int:
         run_id = conn.execute(
             db.runs.insert()
             .values(
-                source="arxiv",
+                source=source,
+                replay_of=replay_of,
                 request_url=url,
                 status="running",
                 errors=[],
@@ -81,7 +136,9 @@ def _run(conn: sa.Connection, url: str, load: Callable[[], bytes]) -> int:
         ).scalar_one()
     stage = "fetch"
     try:
-        payload = load()
+        fetched = load()
+        response = fetched if isinstance(fetched, Payload) else Payload(fetched)
+        payload = response.body
         stage = "archive"
         digest = hashlib.sha256(payload).hexdigest()
         with conn.begin():
@@ -91,17 +148,24 @@ def _run(conn: sa.Connection, url: str, load: Callable[[], bytes]) -> int:
                 .on_conflict_do_nothing()
             )
             conn.execute(
-                db.runs.update().where(db.runs.c.id == run_id).values(raw_sha256=digest)
+                db.runs.update()
+                .where(db.runs.c.id == run_id)
+                .values(raw_sha256=digest, etag=response.etag)
             )
         stage = "parse"
-        records = entries(payload)
+        connector = CONNECTORS[source]
+        params = parse_qs(urlsplit(url).query)
+        if source == "arxiv" and params.get("sortBy") == ["submittedDate"]:
+            records = arxiv.entries(payload, expected_start=int(params["start"][0]))
+        else:
+            records = connector.entries(payload)
         issues = []
         applied = unchanged = 0
         stage = "persist"
         with conn.begin():
             for index, record in enumerate(records, start=1):
                 try:
-                    paper = normalize(record)
+                    paper = connector.normalize(record)
                 except (ValueError, ValidationError) as exc:
                     message = (
                         str(exc)
@@ -110,7 +174,7 @@ def _run(conn: sa.Connection, url: str, load: Callable[[], bytes]) -> int:
                     )
                     issues.append(record_error("normalize", message, index))
                     continue
-                if upsert(conn, paper, run_id):
+                if upsert(conn, paper, replay_of or run_id):
                     applied += 1
                 else:
                     unchanged += 1

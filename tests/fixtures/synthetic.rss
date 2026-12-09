@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic metadata for tests only. -->
+<rss version="2.0"><channel><title>Synthetic test feed</title><item>
+<title>Synthetic retrieval release</title>
+<link>https://huggingface.co/blog/synthetic-fixture</link>
+<guid>synthetic-blog-guid</guid><pubDate>Tue, 25 Nov 2025 12:00:00 GMT</pubDate>
+</item></channel></rss>

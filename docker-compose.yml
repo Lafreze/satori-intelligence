@@ -39,6 +39,8 @@ services:
     environment:
       <<: *db-env
       ARXIV_QUERY: ${ARXIV_QUERY:-cat:cs.AI}
+      GITHUB_REPOS: ${GITHUB_REPOS:-huggingface/transformers,langchain-ai/langgraph}
+      SATORI_GITHUB_TOKEN: ${SATORI_GITHUB_TOKEN:-}
       ARXIV_LIMIT: ${ARXIV_LIMIT:-25}
       POLL_SECONDS: ${POLL_SECONDS:-86400}
     restart: unless-stopped

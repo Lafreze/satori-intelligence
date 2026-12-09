@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FileText, ScanLine } from "lucide-react";
-import { date, type Paper, subject } from "@/lib/api";
+import { date, type Paper, subject, sourceName, recordPath } from "@/lib/api";
 
 export function PaperList({ papers }: { papers: Paper[] }) {
   return (
@@ -13,13 +13,18 @@ export function PaperList({ papers }: { papers: Paper[] }) {
           <div className="paper-copy">
             <div className="meta">
               <span className="tag">{paper.primary_topic}</span>
-              <span>arXiv</span>
+              <span>{sourceName[paper.source]}</span>
               <i /> <time>{date(paper.updated_at)}</time>
             </div>
             <h3>
-              <Link href={"/papers/" + paper.id}>{paper.title}</Link>
+              <Link href={recordPath(paper)}>{paper.title}</Link>
             </h3>
-            <p>{paper.abstract}</p>
+            {paper.abstract && <p>{paper.abstract}</p>}
+            {paper.saved && (
+              <small className="subnote">
+                Saved{paper.tags?.length ? " · " + paper.tags.join(", ") : ""}
+              </small>
+            )}
           </div>
           <ArrowUpRight className="paper-arrow" size={15} />
         </article>
@@ -27,18 +32,41 @@ export function PaperList({ papers }: { papers: Paper[] }) {
     </div>
   );
 }
-export function Empty({ filtered = false }: { filtered?: boolean }) {
+export function Empty({
+  filtered = false,
+  path = "/papers",
+}: {
+  filtered?: boolean;
+  path?: string;
+}) {
   return (
     <div className="empty">
       <ScanLine size={27} />
-      <h3>{filtered ? "No matching papers" : "Awaiting the first papers"}</h3>
+      <h3>
+        {filtered
+          ? path === "/papers"
+            ? "No matching papers"
+            : "No matching records"
+          : path === "/knowledge"
+            ? "Your collection is empty"
+            : "Awaiting the first records"}
+      </h3>
       <p>
         {filtered
           ? "Try another keyword or subject."
-          : "Papers appear here after the worker imports source metadata."}
+          : path === "/knowledge"
+            ? "Save a record from its detail page to keep it here."
+            : "Records appear here after the worker imports source metadata."}
       </p>
-      <Link href={filtered ? "/papers" : "/activity"} className="text-link">
-        {filtered ? "Clear filters" : "View ingestion runs"}{" "}
+      <Link
+        href={filtered ? path : path === "/knowledge" ? "/search" : "/activity"}
+        className="text-link"
+      >
+        {filtered
+          ? "Clear filters"
+          : path === "/knowledge"
+            ? "Browse index"
+            : "View ingestion runs"}{" "}
         <ArrowRight size={14} />
       </Link>
     </div>
@@ -60,7 +88,7 @@ export function Coverage({
       <div className="bars">
         {topics.slice(0, 5).map(({ name, count }) => (
           <Link
-            href={"/papers?topic=" + encodeURIComponent(name)}
+            href={"/search?topic=" + encodeURIComponent(name)}
             key={name}
             title={subject(name)}
           >

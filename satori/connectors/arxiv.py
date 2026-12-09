@@ -53,7 +53,7 @@ def fetch(
             if attempt == 2:
                 raise
             continue
-        if response.status_code in {429, 502, 503, 504} and attempt < 2:
+        if response.status_code in {429, 500, 502, 503, 504} and attempt < 2:
             retry = response.headers.get("Retry-After")
             if retry:
                 delay = (
@@ -70,11 +70,20 @@ def fetch(
     raise RuntimeError("Request attempts exhausted")
 
 
-def entries(payload: bytes) -> list[Element]:
+def entries(payload: bytes, expected_start: int | None = None) -> list[Element]:
     root = fromstring(payload, forbid_dtd=True)
     if root.tag != ATOM + "feed":
         raise ValueError("Expected an Atom feed")
-    return root.findall(ATOM + "entry")
+    records = root.findall(ATOM + "entry")
+    if expected_start is not None:
+        ns = "{http://a9.com/-/spec/opensearch/1.1/}"
+        start = int(root.findtext(ns + "startIndex", "-1"))
+        total = int(root.findtext(ns + "totalResults", "-1"))
+        if start != expected_start or total < 0 or (not records and start < total):
+            raise ValueError(
+                f"Invalid arXiv paging metadata for offset {expected_start}"
+            )
+    return records
 
 
 def normalize(entry: Element) -> Paper:

@@ -6,13 +6,17 @@ from pydantic import AwareDatetime, BaseModel, Field, StringConstraints
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
-class Paper(BaseModel):
-    source: Literal["arxiv"] = "arxiv"
-    type: Literal["paper"] = "paper"
+Source = Literal["arxiv", "github", "rss"]
+
+
+class SourceDocument(BaseModel):
+    source: Source
+    type: Literal["paper", "repository", "article"]
+    attributes: dict[str, str | int | bool | None] = Field(default_factory=dict)
     external_id: Text
     version: int = Field(ge=1)
     title: Text
-    abstract: Text
+    abstract: str
     authors: list[Text] = Field(min_length=1)
     primary_topic: Text
     topics: list[Text] = Field(min_length=1)
@@ -21,7 +25,16 @@ class Paper(BaseModel):
     updated_at: AwareDatetime
 
 
-class Document(Paper):
+class Paper(SourceDocument):
+    source: Literal["arxiv"] = "arxiv"
+    type: Literal["paper"] = "paper"
+    abstract: Text
+
+
+class Document(SourceDocument):
+    saved: bool = False
+    note: str | None = None
+    tags: list[str] | None = None
     id: int
     ingested_at: datetime
     run_id: int
@@ -60,6 +73,24 @@ class Topic(BaseModel):
 
 
 class Overview(BaseModel):
+    sources: dict[str, int]
     total: int
     topics: list[Topic]
     latest_run: Run | None
+
+
+class Bookmark(BaseModel):
+    note: str = Field(max_length=12000)
+    tags: list[
+        Annotated[
+            str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)
+        ]
+    ] = Field(max_length=20)
+
+
+class Snapshot(BaseModel):
+    observed_at: datetime
+    run_id: int
+    stars: int
+    forks: int
+    open_issues: int
