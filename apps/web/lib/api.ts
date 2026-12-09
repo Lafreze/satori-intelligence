@@ -1,0 +1,73 @@
+export type Paper = {
+  id: number;
+  external_id: string;
+  version: number;
+  title: string;
+  abstract: string;
+  authors: string[];
+  topics: string[];
+  primary_topic: string;
+  canonical_url: string;
+  published_at: string;
+  updated_at: string;
+  ingested_at: string;
+  run_id: number;
+  schema_version: number;
+};
+export type Run = {
+  id: number;
+  status: string;
+  started_at: string;
+  finished_at: string | null;
+  raw_sha256: string | null;
+  applied: number;
+  unchanged: number;
+  request_url: string;
+  errors: { stage: string; message: string; entry?: number }[];
+};
+export type Overview = {
+  total: number;
+  topics: { name: string; count: number }[];
+  latest_run: Run | null;
+};
+export type Feed = {
+  items: Paper[];
+  total: number;
+  page: number;
+  page_size: number;
+};
+
+import { notFound } from "next/navigation";
+export async function read<T>(path: string): Promise<T> {
+  const base = process.env.API_BASE_URL || "http://127.0.0.1:8000";
+  const response = await fetch(base + "/api/v1/" + path, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (response.status === 404) notFound();
+  if (!response.ok) throw new Error("Research index unavailable");
+  return response.json() as Promise<T>;
+}
+export function date(value: string, long = false) {
+  return new Intl.DateTimeFormat("en-US", {
+    month: long ? "long" : "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(value));
+}
+const subjects: Record<string, string> = {
+  "cs.AI": "Artificial intelligence",
+  "cs.LG": "Machine learning",
+  "cs.CL": "Computation and language",
+  "cs.CV": "Computer vision",
+  "cs.IR": "Information retrieval",
+  "cs.RO": "Robotics",
+  "cs.HC": "Human–computer interaction",
+  "cs.MA": "Multiagent systems",
+  "cs.SE": "Software engineering",
+  "cs.CR": "Cryptography and security",
+  "cs.SD": "Sound",
+  "stat.ML": "Machine learning (statistics)",
+};
+export const subject = (code: string) => subjects[code] || code;

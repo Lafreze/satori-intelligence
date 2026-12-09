@@ -1,0 +1,44 @@
+name: Platform checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.13.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm install -g pnpm@10.34.9
+      - name: Install and check source
+        run: |
+          uv sync --frozen --python 3.11
+          uv run ruff check satori migrations tests
+          pnpm --dir apps/web install --frozen-lockfile
+          pnpm --dir apps/web typecheck
+      - name: Start the Compose application
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+          docker compose up --build -d web
+          docker compose run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --file /fixtures/synthetic.atom
+      - name: Verify schema and run PostgreSQL tests
+        run: |
+          docker compose exec -T api alembic check
+          docker compose exec -T db createdb -U satori satori_test
+          docker compose run --rm --no-deps --user root -v "$PWD/tests:/app/tests:ro" api sh -ec '
+            uv sync --frozen
+            export TEST_DATABASE_URL="postgresql+psycopg://satori:$POSTGRES_PASSWORD@db/satori_test"
+            python -m pytest -q'
+      - name: Run browser smoke tests
+        working-directory: apps/web
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm smoke
+      - name: Show service status
+        if: failure()
+        run: docker compose ps -a && docker compose logs --tail 80

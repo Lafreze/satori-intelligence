@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic metadata for automated tests only. Identifiers are placeholders. -->
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title>Synthetic test feed</title>
+  <entry>
+    <id>http://arxiv.org/abs/9912.00000v1</id>
+    <title>Synthetic fixture: memory retrieval</title>
+    <summary>A synthetic abstract for testing normalization
+      and retrieval.</summary>
+    <published>2025-12-01T12:30:00Z</published><updated>2025-12-02T10:00:00Z</updated>
+    <author><name>Example Author</name></author>
+    <category term="cs.AI"/><category term="cs.IR"/><arxiv:primary_category term="cs.AI"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/9912.00001v1</id>
+    <title>Synthetic fixture: language evaluation</title>
+    <summary>A second synthetic abstract.</summary>
+    <published>2025-12-01T00:00:00Z</published><updated>2025-12-01T00:00:00Z</updated>
+    <author><name>Second Example</name></author><category term="cs.CL"/>
+  </entry>
+</feed>

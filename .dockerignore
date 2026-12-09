@@ -1,0 +1,9 @@
+**
+!alembic.ini
+!pyproject.toml
+!uv.lock
+!satori/
+!satori/**/*.py
+!migrations/
+!migrations/**/*.py
+!migrations/script.py.mako
