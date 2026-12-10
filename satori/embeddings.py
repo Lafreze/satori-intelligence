@@ -6,10 +6,13 @@ import os
 from functools import cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from typing import TYPE_CHECKING
 
 import httpx
 import sqlalchemy as sa
-from model2vec import StaticModel
+
+if TYPE_CHECKING:
+    from model2vec import StaticModel
 from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
@@ -31,15 +34,17 @@ def directory() -> Path:
     )
 
 
+def digest_of(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
 def prepare() -> None:
     folder = directory()
     folder.mkdir(parents=True, exist_ok=True)
     for name, digest in FILES.items():
         target = folder / name
-        if (
-            target.is_file()
-            and hashlib.sha256(target.read_bytes()).hexdigest() == digest
-        ):
+        if target.is_file() and digest_of(target) == digest:
             continue
         with NamedTemporaryFile(dir=folder, delete=False) as stream:
             temp = Path(stream.name)
@@ -56,7 +61,7 @@ def prepare() -> None:
                 response.raise_for_status()
                 for chunk in response.iter_bytes():
                     file.write(chunk)
-            if hashlib.sha256(temp.read_bytes()).hexdigest() != digest:
+            if digest_of(temp) != digest:
                 raise ValueError(f"Invalid checksum for {name}")
             temp.chmod(0o644)
             temp.replace(target)
@@ -65,16 +70,15 @@ def prepare() -> None:
 
 
 @cache
-def encoder() -> StaticModel:
+def encoder() -> "StaticModel":
+    from model2vec import StaticModel
+
     path = directory()
     if not all((path / name).is_file() for name in FILES):
         raise RuntimeError(
             "Prepare the local encoder with python -m satori.embeddings --prepare"
         )
-    if any(
-        hashlib.sha256((path / name).read_bytes()).hexdigest() != digest
-        for name, digest in FILES.items()
-    ):
+    if any(digest_of(path / name) != digest for name, digest in FILES.items()):
         raise RuntimeError(
             "Encoder checksum mismatch. Re-run python -m satori.embeddings --prepare."
         )

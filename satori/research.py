@@ -316,9 +316,14 @@ def main() -> None:
         work_one(engine)
         run_due(engine)
         return
+    next_index_scan = 0.0
     watch_retry = 0.0
     while True:
-        indexed = index_batch(engine)
+        indexed = 0
+        if time.monotonic() >= next_index_scan:
+            indexed = index_batch(engine)
+            if not indexed:
+                next_index_scan = time.monotonic() + 60
         worked = work_one(engine)
         watched = False
         if time.monotonic() >= watch_retry:

@@ -5,4 +5,4 @@ RUN curl --fail --location --retry 3 --output model.gguf https://huggingface.co/
 
 FROM ghcr.io/ggml-org/llama.cpp:server@sha256:e8da32ac2b1806db0afa27c50874d474cd8576437e452da17173991540b4dd41
 COPY --from=weights /tmp/model.gguf /models/qwen.gguf
-CMD ["--model","/models/qwen.gguf","--alias","qwen2.5-1.5b-instruct-q4_k_m","--host","0.0.0.0","--port","8080","--ctx-size","8192","--parallel","1","--threads","4","--no-webui"]
+CMD ["--model","/models/qwen.gguf","--alias","qwen2.5-1.5b-instruct-q4_k_m","--host","0.0.0.0","--port","8080","--ctx-size","8192","--parallel","1","--threads","4","--sleep-idle-seconds","120","--no-webui"]
