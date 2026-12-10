@@ -33,7 +33,7 @@ export default async function Analytics({
     selected = params.days ?? (await preferences()).days,
     source = sourceFilter(params.source);
   const days = selected === "7" || selected === "90" ? selected : "30";
-  const [data, trends, coverage] = await Promise.all([
+  const [data, coverage, trends] = await Promise.all([
     read<Report>("analytics?days=" + days),
     read<{
       start: string;
