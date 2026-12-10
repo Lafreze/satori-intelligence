@@ -41,7 +41,21 @@ export async function GET(
         "</guid><pubDate>" +
         new Date(r.created_at).toUTCString() +
         "</pubDate><description>" +
-        xml(r.summary) +
+        xml(
+          [
+            r.summary,
+            ...(r.developments ?? []).map(
+              (d) =>
+                d.paper_title +
+                " → " +
+                d.target_title +
+                " · " +
+                d.evidence[d.evidence.length - 1].quote +
+                " " +
+                d.evidence[d.evidence.length - 1].source,
+            ),
+          ].join("\n"),
+        ) +
         "</description></item>"
       );
     })

@@ -1,3 +1,5 @@
+import { EvidenceReceipt } from "@/components/artifact-graph";
+import { artifactPath } from "@/lib/artifacts";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { read, sourceName } from "@/lib/api";
@@ -102,7 +104,36 @@ export default async function Topic({
               {t("Matching records awaiting a later report")} · {r.remaining}
             </p>
           )}
-          {!r.items.length && (
+          {r.developments?.map((d) => (
+            <section key={d.key} className="artifact-edge">
+              <div className="meta">
+                <span className="tag">{t(d.kind)}</span>
+                <time>{japanTime(d.date, locale)}</time>
+              </div>
+              <h3>
+                <Link href={artifactPath(d.paper)}>{d.paper_title}</Link>
+              </h3>
+              <a
+                className="text-link"
+                href={d.target}
+                rel="noreferrer"
+                target="_blank"
+              >
+                {d.target_title} ↗
+              </a>
+              <blockquote>{d.evidence[d.evidence.length - 1].quote}</blockquote>
+              <details>
+                <summary>{t("Relationship evidence")}</summary>
+                {d.evidence.map((e) => (
+                  <div key={e.subject + e.relation + e.object}>
+                    <strong>{t(e.relation)}</strong>
+                    <EvidenceReceipt e={e} />
+                  </div>
+                ))}
+              </details>
+            </section>
+          ))}
+          {!r.items.length && !r.developments?.length && (
             <p>{t("No new matching records or revisions.")}</p>
           )}
           {r.items.map((item) => (

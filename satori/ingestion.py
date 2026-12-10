@@ -8,7 +8,7 @@ import sqlalchemy as sa
 from pydantic import ValidationError
 from sqlalchemy.dialects.postgresql import insert
 
-from satori import db
+from satori import artifacts, db
 from satori.connectors import arxiv, github, rss
 from satori.connectors.http import Payload
 from satori.schemas import Issue, Source, SourceDocument
@@ -31,7 +31,9 @@ def record_error(stage: str, message: str, entry: int | None = None) -> dict:
     return issue
 
 
-def upsert(conn: sa.Connection, paper: SourceDocument, run_id: int) -> bool:
+def upsert(
+    conn: sa.Connection, paper: SourceDocument, run_id: int, checksum: str
+) -> bool:
     values = paper.model_dump() | {"run_id": run_id}
     stmt = insert(db.documents).values(**values)
     excluded = stmt.excluded
@@ -70,6 +72,8 @@ def upsert(conn: sa.Connection, paper: SourceDocument, run_id: int) -> bool:
     )
     doc_id = conn.scalar(merged.returning(db.documents.c.id))
     applied = doc_id is not None
+    if applied:
+        artifacts.sync_document(conn, paper, doc_id, run_id, checksum)
     if paper.source == "github":
         if doc_id is None:
             doc_id = conn.scalar(
@@ -180,7 +184,7 @@ def _run(
                     )
                     issues.append(record_error("normalize", message, index))
                     continue
-                if upsert(conn, paper, replay_of or run_id):
+                if upsert(conn, paper, replay_of or run_id, digest):
                     applied += 1
                 else:
                     unchanged += 1

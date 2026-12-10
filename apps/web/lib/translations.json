@@ -647,5 +647,51 @@
     "通常の取得記録がある日数です。再処理と過去データの補完は除きます。"
   ],
   "Observed days": ["有记录天数", "記録のある日数"],
-  "Completed requests": ["成功请求 / 总数", "成功件数 / 全件数"]
+  "Completed requests": ["成功请求 / 总数", "成功件数 / 全件数"],
+  "Browse research artifacts": [
+    "浏览论文、代码、模型与数据集",
+    "論文・コード・モデル・データセットを探す"
+  ],
+  "Artifact relationships": ["研究资料关联", "研究資料のつながり"],
+  "Find by name or identifier": [
+    "按名称或标识符查找",
+    "名前または識別子で検索"
+  ],
+  "Artifact type": ["资料类型", "資料の種類"],
+  "All types": ["全部类型", "すべての種類"],
+  "Code available at": ["代码发布在", "コードの公開先"],
+  "Provides code for": ["提供这篇论文的代码", "コードの対象論文"],
+  "Links to repository": ["链接到代码仓库", "リポジトリへのリンク"],
+  "Repository linked from": ["引用此仓库的资料", "リポジトリのリンク元"],
+  "Links to model": ["链接到模型", "モデルへのリンク"],
+  "Model linked from": ["引用此模型的资料", "モデルのリンク元"],
+  "Links to dataset": ["链接到数据集", "データセットへのリンク"],
+  "Dataset linked from": ["引用此数据集的资料", "データセットのリンク元"],
+  "References paper": ["提到的论文", "参照している論文"],
+  "Referenced by": ["提及此论文的资料", "論文の参照元"],
+  "Card references paper": ["资料卡引用的论文", "カードが参照する論文"],
+  "Referenced by card": ["引用此论文的资料卡", "論文を参照するカード"],
+  "Card lists dataset": ["资料卡列出的数据集", "カード記載のデータセット"],
+  "Listed by card": ["列出此数据集的资料卡", "データセットの掲載元"],
+  "Based on model": ["基于模型", "ベースモデル"],
+  "Base model for": ["基于此模型的衍生模型", "派生モデル"],
+  "Published release": ["发布的版本", "公開されたリリース"],
+  "Released by": ["发布仓库", "リリース元"],
+  "Reports reproduction of": ["报告对这篇论文的复现结果", "再現結果の対象論文"],
+  "Reproduction reported by": ["报告复现结果的来源", "再現結果の報告元"],
+  "Hub links model": ["Hub 论文页关联的模型", "Hub 論文ページの関連モデル"],
+  "Hub links dataset": [
+    "Hub 论文页关联的数据集",
+    "Hub 論文ページの関連データセット"
+  ],
+  "Linked from paper": ["关联此资料的论文页", "この資料に関連する論文ページ"],
+  "Model": ["模型", "モデル"],
+  "Dataset": ["数据集", "データセット"],
+  "Release": ["发布版本", "リリース"],
+  "Evidence field": ["证据位置", "根拠の位置"],
+  "First observed": ["首次观察", "初回観測"],
+  "Observation date": ["观察日期", "観測日"],
+  "Code availability": ["发现代码发布来源", "コード公開情報"],
+  "Code release": ["代码版本发布", "コードのリリース"],
+  "Reported reproduction": ["来源报告的复现结果", "出典が報告した再現結果"]
 }

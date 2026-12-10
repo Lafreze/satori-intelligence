@@ -1,3 +1,5 @@
+import { ArtifactBrowser, ArtifactNode } from "@/components/artifact-graph";
+import { kindLabel } from "@/lib/artifacts";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { read } from "@/lib/api";
@@ -13,6 +15,11 @@ export default async function GraphPage({
 }: {
   searchParams: Promise<{
     document_id?: string;
+    artifact?: string;
+    view?: string;
+    kind?: string;
+    q?: string;
+    ap?: string;
     topic?: string;
     days?: string;
     source?: string;
@@ -24,6 +31,37 @@ export default async function GraphPage({
     t = await getUI(),
     id = params.document_id;
   if (id !== undefined && !/^[1-9]\d{0,9}$/.test(id)) notFound();
+  if (params.artifact || params.view === "artifacts") {
+    const page = Number(params.ap ?? 1),
+      kind = params.kind ?? "";
+    if (
+      !Number.isInteger(page) ||
+      page < 1 ||
+      page > 100000 ||
+      (kind && !Object.hasOwn(kindLabel, kind)) ||
+      (params.artifact?.length ?? 0) > 1000
+    )
+      notFound();
+    return (
+      <>
+        <Link className="text-link" href="/graph">
+          ← {t("Knowledge graph")}
+        </Link>
+        <div className="heading">
+          <h1>{t("Artifact relationships")}</h1>
+        </div>
+        {params.artifact ? (
+          <ArtifactNode url={params.artifact} page={page} />
+        ) : (
+          <ArtifactBrowser
+            q={(params.q ?? "").slice(0, 200)}
+            kind={kind}
+            page={page}
+          />
+        )}
+      </>
+    );
+  }
   const days = ["7", "30", "90"].includes(params.days ?? "")
     ? params.days
     : undefined;
@@ -54,6 +92,10 @@ export default async function GraphPage({
           "Select a connection to inspect its source. Follow a technology or document to explore its other relationships.",
         )}
       </p>
+      <Link className="text-link" href="/graph?view=artifacts">
+        {t("Browse research artifacts")} →
+      </Link>
+      {id && <ArtifactNode doc={id} />}
       <form className="filters graph-filters" action="/graph">
         <label>
           {t("Technology")}{" "}

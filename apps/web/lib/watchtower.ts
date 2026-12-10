@@ -1,3 +1,4 @@
+import type { Development } from "./artifacts";
 import type { Source } from "./api";
 import type { Locale } from "./locale";
 export type WatchSettings = {
@@ -42,6 +43,7 @@ export type WatchReport = {
   created_at: string;
   summary: string;
   items: Change[];
+  developments?: Development[];
   remaining: number;
   alert: boolean;
   template: "brief" | "changelog";

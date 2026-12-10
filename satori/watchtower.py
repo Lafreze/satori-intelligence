@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
+from satori.artifact_events import developments
 from satori.embeddings import MODEL, encoder
 from satori.schemas import Source
 
@@ -116,7 +117,10 @@ def run_due(engine: sa.Engine, now: datetime | None = None) -> bool:
         settings = Settings.model_validate(watch.settings)
         try:
             with conn.begin_nested():
+                updates, total_updates = developments(conn, watch, settings, now)
                 rows = changes(conn, watch, settings)
+                record_count = rows[0].total if rows else 0
+                rows = rows[: settings.limit - len(updates)]
         except Exception:
             logging.exception(
                 "Watchtower topic %s will retry in five minutes", watch.id
@@ -171,15 +175,29 @@ def run_due(engine: sa.Engine, now: datetime | None = None) -> bool:
             "zh": f"新增 {new} 条记录，更新 {updated} 条记录",
             "ja": f"新規 {new} 件・更新 {updated} 件",
         }[settings.language]
+        if updates:
+            conn.execute(
+                db.watch_link_seen.insert(),
+                [{"watch_id": watch.id, "event_key": v["key"]} for v in updates],
+            )
+            summary += {
+                "en": f" · {len(updates)} research developments",
+                "zh": f"，研究进展 {len(updates)} 条",
+                "ja": f"・研究の進展 {len(updates)} 件",
+            }[settings.language]
         conn.execute(
             db.watch_reports.insert().values(
                 watch_id=watch.id,
                 created_at=now,
                 summary=summary,
                 items=items,
-                remaining=rows[0].total - len(items) if rows else 0,
+                developments=updates,
+                remaining=record_count - len(items) + total_updates - len(updates),
                 template=settings.template,
-                alert=bool(settings.alert_min and len(items) >= settings.alert_min),
+                alert=bool(
+                    settings.alert_min
+                    and len(items) + len(updates) >= settings.alert_min
+                ),
             )
         )
         conn.execute(

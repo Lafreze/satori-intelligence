@@ -1,6 +1,5 @@
 """Refresh public bibliographic metadata and versioned model cards off the request path."""
 
-import hashlib
 import json
 import logging
 import os
@@ -12,6 +11,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 
 from satori import db, repo_signals
+from satori.db import archive
 
 OPENALEX = "https://api.openalex.org/works"
 WORK = re.compile(r"https://openalex\.org/(W[0-9]+)")
@@ -21,14 +21,6 @@ MODELS = (
     "BAAI/bge-m3",
     "openai/whisper-large-v3",
 )
-
-
-def archive(conn, body):
-    digest = hashlib.sha256(body).hexdigest()
-    conn.execute(
-        insert(db.raw_objects).values(sha256=digest, body=body).on_conflict_do_nothing()
-    )
-    return digest
 
 
 def read_works(client, field, values, fields):
@@ -174,6 +166,8 @@ def refresh(engine):
     with httpx.Client(
         timeout=25, headers={"User-Agent": "SatoriIntelligence/0.2"}
     ) as client:
+        from satori.artifact_collector import refresh as refresh_artifacts
+
         repo_signals.observe(engine, client, archive)
         for name in MODELS:
             try:
@@ -182,6 +176,7 @@ def refresh(engine):
                 logging.warning(
                     "Model %s refresh deferred (%s)", name, type(exc).__name__
                 )
+        refresh_artifacts(engine, client)
         try:
             for _ in range(4):
                 if refresh_references(engine, client) < 40:

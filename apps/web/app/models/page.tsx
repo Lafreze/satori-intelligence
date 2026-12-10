@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { artifactPath } from "@/lib/artifacts";
 import { read } from "@/lib/api";
 import { getUI, getLocale } from "@/lib/ui";
 import { formatDate } from "@/lib/locale";
@@ -66,6 +68,12 @@ export default async function Models() {
                   </div>
                 ))}
               </dl>
+              <Link
+                className="text-link"
+                href={artifactPath("https://huggingface.co/" + id)}
+              >
+                {t("Artifact relationships")} →
+              </Link>
               <details>
                 <summary>
                   {t("Observed revisions")} · {history.length}

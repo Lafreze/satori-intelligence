@@ -1,11 +1,12 @@
 """PostgreSQL tables shared by the worker and the read API."""
 
+import hashlib
 import os
 from functools import cache
 
 import sqlalchemy as sa
 from pgvector.sqlalchemy import Vector
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TSVECTOR, insert
 
 metadata = sa.MetaData()
 timestamp = sa.DateTime(timezone=True)
@@ -262,3 +263,62 @@ finding_reviews = sa.Table(
     sa.Column("note", sa.Text, nullable=False),
     sa.Column("reviewed_at", timestamp, nullable=False),
 )
+
+artifact_nodes = sa.Table(
+    "artifact_nodes",
+    metadata,
+    sa.Column("url", sa.Text, primary_key=True),
+    sa.Column("kind", sa.Text, nullable=False, index=True),
+    sa.Column("label", sa.Text, nullable=False),
+    sa.Column("document_id", sa.ForeignKey("documents.id"), index=True),
+    sa.Column("polled_at", timestamp),
+)
+artifact_inputs = sa.Table(
+    "artifact_inputs",
+    metadata,
+    sa.Column("key", sa.Text, primary_key=True),
+    sa.Column("stamp", sa.BigInteger, nullable=False),
+    sa.Column("checksum", sa.ForeignKey("raw_objects.sha256"), nullable=False),
+)
+artifact_links = sa.Table(
+    "artifact_links",
+    metadata,
+    sa.Column("id", sa.Integer, primary_key=True),
+    sa.Column("origin", sa.ForeignKey("artifact_inputs.key"), nullable=False),
+    sa.Column(
+        "subject", sa.ForeignKey("artifact_nodes.url"), nullable=False, index=True
+    ),
+    sa.Column("relation", sa.Text, nullable=False),
+    sa.Column(
+        "object", sa.ForeignKey("artifact_nodes.url"), nullable=False, index=True
+    ),
+    sa.Column("evidence_url", sa.Text, nullable=False),
+    sa.Column("locator", sa.Text, nullable=False),
+    sa.Column("quote", sa.Text, nullable=False),
+    sa.Column("revision", sa.Text, nullable=False),
+    sa.Column("checksum", sa.ForeignKey("raw_objects.sha256"), nullable=False),
+    sa.Column("source_date", timestamp, nullable=False),
+    sa.Column("observed_at", timestamp, nullable=False),
+    sa.UniqueConstraint(
+        "origin", "subject", "relation", "object", name="uq_artifact_evidence"
+    ),
+)
+watch_link_seen = sa.Table(
+    "watch_link_seen",
+    metadata,
+    sa.Column(
+        "watch_id", sa.ForeignKey("watchlists.id", ondelete="CASCADE"), primary_key=True
+    ),
+    sa.Column("event_key", sa.String(64), primary_key=True),
+)
+watch_reports.append_column(
+    sa.Column("developments", JSONB, nullable=False, server_default="[]")
+)
+
+
+def archive(conn, body):
+    digest = hashlib.sha256(body).hexdigest()
+    conn.execute(
+        insert(raw_objects).values(sha256=digest, body=body).on_conflict_do_nothing()
+    )
+    return digest
