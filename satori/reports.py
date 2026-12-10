@@ -28,20 +28,23 @@ REQUIRED_SCRIPT = {
 }
 
 
-class Evidence(BaseModel):
+class Citable(BaseModel):
     number: int
+    title: str
+    url: str
+    quote: str
+
+
+class Evidence(Citable):
     external_id: str
     document_id: int
-    title: str
     source: str
-    url: str
     version: int
     run_id: int
     raw_sha256: str
     field: Literal["abstract", "title"]
     start: int
     end: int
-    quote: str
     lexical_rank: int | None
     semantic_rank: int | None
 
@@ -164,7 +167,7 @@ class TokenBudgetExceeded(ModelOutputError):
 
 
 def synthesize(
-    question: str, evidence: list[Evidence], language: str, max_tokens: int
+    question: str, evidence: list[Citable], language: str, max_tokens: int
 ) -> tuple[Synthesis, dict]:
 
     model = configured_model()

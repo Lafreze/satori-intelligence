@@ -67,6 +67,12 @@ export type Report = {
   indexed: number;
   eligible: number;
   limitations: string[];
+  table_evidence?: {
+    number: number;
+    url: string;
+    quote: string;
+    title: string;
+  }[];
   findings: { text: string; citations: number[] }[];
   evidence: {
     number: number;

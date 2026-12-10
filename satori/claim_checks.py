@@ -7,6 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from satori import experiments
+from satori.reports import Citable
 
 Short = Annotated[str, Field(max_length=200)]
 Revision = Annotated[
@@ -258,7 +259,50 @@ SCORE_STATEMENTS = tuple(
 )
 
 
-def finding_verdict(finding, evidence, comparison):
+def table_passages(comparison, question, offset):
+    if not comparison:
+        return []
+    passages = []
+    rows = sorted(
+        comparison["rows"],
+        key=lambda r: r["dataset"].casefold() not in question.casefold(),
+    )
+    for row in rows:
+        for key in ("left", "right"):
+            if len(row[key]) != 1:
+                continue
+            m = row[key][0]
+            if m["verification"]["status"] != "Supported":
+                continue
+            side = comparison[key]
+            score = m["value"]
+            if m["unit"] and not score.endswith(m["unit"]):
+                score += m["unit"]
+            quote = f"{m['method']} scored {score} on {m['dataset']}."
+            if m["metric"]:
+                quote += " Metric: " + m["metric"] + "."
+            if m["conditions"]:
+                quote += (
+                    " Conditions: "
+                    + ", ".join(f"{k}={v}" for k, v in m["conditions"].items())
+                    + "."
+                )
+            if row["issues"] or row["discrepancies"]:
+                quote += " Direct comparability is unverified."
+            passages.append(
+                Citable(
+                    number=offset + len(passages) + 1,
+                    title=f"{side['paper']['version']} · {side['selected']}",
+                    url=source_ref(side, m)["url"],
+                    quote=quote[:900],
+                )
+            )
+            if len(passages) == 8:
+                return passages
+    return passages
+
+
+def finding_verdict(finding, evidence, comparison, table_evidence=()):
     passage = excerpts_verdict(finding, evidence)
     if not comparison:
         return passage
@@ -266,7 +310,20 @@ def finding_verdict(finding, evidence, comparison):
     match = next(
         (m for pattern in SCORE_STATEMENTS if (m := pattern.fullmatch(claim))), None
     )
+    cited_urls = {e.url for e in table_evidence if e.number in finding.citations}
     if not match:
+        if table_evidence:
+            table_check = excerpts_verdict(finding, table_evidence)
+            if table_check["status"] == "Conflict" or (
+                passage["status"] != "Conflict" and table_check["status"] == "Supported"
+            ):
+                return {
+                    **table_check,
+                    "reason": "Matched the versioned source table."
+                    if table_check["status"] == "Supported"
+                    else table_check["reason"],
+                    "sources": sorted(cited_urls),
+                }
         return passage
     candidates = []
     for key in ("left", "right"):
@@ -313,7 +370,9 @@ def finding_verdict(finding, evidence, comparison):
             + passage["details"],
             sources=sources,
         )
-    if len(candidates) == len(comparable) == 1:
+    if len(candidates) == len(comparable) == 1 and (
+        sources[0] in cited_urls or passage["status"] == "Supported"
+    ):
         return dict(
             status="Supported",
             reason="Matched the versioned source table.",
@@ -322,7 +381,9 @@ def finding_verdict(finding, evidence, comparison):
         )
     return dict(
         status="Insufficient evidence",
-        reason="The selected table has no unique matching result.",
+        reason="The finding does not cite the matching source cell."
+        if len(candidates) == len(comparable) == 1
+        else "The selected table has no unique matching result.",
         details=[],
         sources=sources,
     )

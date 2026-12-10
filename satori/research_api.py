@@ -99,7 +99,8 @@ def report(project_id: int) -> Report:
     saved = Report(**row["report"])
     if saved.findings and not saved.finding_checks:
         saved.finding_checks = [
-            finding_verdict(f, saved.evidence, saved.comparison) for f in saved.findings
+            finding_verdict(f, saved.evidence, saved.comparison, saved.table_evidence)
+            for f in saved.findings
         ]
     return saved
 

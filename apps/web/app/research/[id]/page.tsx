@@ -137,6 +137,13 @@ export default async function Detail({
                         {tr("Source table")} ↗{" "}
                       </a>
                     ))}
+                    {report.table_evidence
+                      ?.filter((e) => f.citations.includes(e.number))
+                      .map((e) => (
+                        <a className="text-link" key={e.number} href={e.url}>
+                          [{e.number}] ↗{" "}
+                        </a>
+                      ))}
                     {report.evidence
                       .filter((e) => f.citations.includes(e.number))
                       .map((e) => (
@@ -208,6 +215,20 @@ export default async function Detail({
           </section>
           {report.comparison && (
             <ExperimentAudit data={report.comparison} t={tr} />
+          )}
+          {Boolean(report.table_evidence?.length) && (
+            <section className="panel article-body">
+              <h2>{tr("Table evidence used in synthesis")}</h2>
+              {report.table_evidence?.map((e) => (
+                <p key={e.number} id={"evidence-" + e.number}>
+                  <a href={e.url} className="text-link">
+                    [{e.number}] {e.title} ↗
+                  </a>
+                  <br />
+                  {e.quote}
+                </p>
+              ))}
+            </section>
           )}
           {report.evidence.map((e) => (
             <section

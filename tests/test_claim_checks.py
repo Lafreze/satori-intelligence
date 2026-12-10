@@ -105,7 +105,7 @@ def test_textual_finding_needs_an_entire_supported_claim():
 
 
 def test_model_score_claim_uses_attached_report_cells(monkeypatch):
-    from satori.claim_checks import finding_verdict
+    from satori.claim_checks import finding_verdict, table_passages
 
     samples = experiments.bundled_samples()
     monkeypatch.setattr(
@@ -113,8 +113,12 @@ def test_model_score_claim_uses_attached_report_cells(monkeypatch):
     )
     audit = audit_comparison(ComparisonScope(**OPTIONS))
 
+    passages = table_passages(audit, "MMLU", 0)
+
     def check(text):
-        return finding_verdict(SimpleNamespace(text=text, citations=[]), [], audit)
+        return finding_verdict(
+            SimpleNamespace(text=text, citations=[2]), [], audit, passages
+        )
 
     supported = check("DeepSeek-V3 Base scored 87.1 on MMLU.")
     assert supported["status"] == "Supported" and "#S4" in supported["sources"][0]
@@ -157,3 +161,51 @@ def test_question_report_can_include_both_excerpts_and_experiments(
     assert work_one(database)
     report = client.get(f"/api/v1/research/{pid}/report").json()
     assert report["evidence"] and report["comparison"]["rows"]
+
+
+def test_synthesis_can_cite_verified_table_cells_without_indexed_abstracts(
+    database, monkeypatch
+):
+    from satori import research
+    from satori.reports import Finding, Synthesis
+
+    monkeypatch.setattr(
+        experiments,
+        "paper",
+        lambda version, full=False: experiments.bundled_samples()[version],
+    )
+    monkeypatch.setenv("RESEARCH_MODEL", "local-test")
+    monkeypatch.setenv("RESEARCH_MODEL_URL", "http://test.invalid/v1")
+
+    def summarize(question, evidence, language, budget):
+        source = next(e for e in evidence if RIGHT in e.title and "on MMLU." in e.quote)
+        return Synthesis(
+            findings=[
+                Finding(
+                    text="DeepSeek-V3 Base scored 87.1 on MMLU.",
+                    citations=[source.number],
+                )
+            ]
+        ), {"completion_tokens": 16}
+
+    monkeypatch.setattr(research, "synthesize", summarize)
+    client = TestClient(app)
+    p = client.post(
+        "/api/v1/research",
+        json={
+            "question": "Compare MMLU.",
+            "comparison": OPTIONS,
+            "include_context": True,
+            "synthesis": True,
+        },
+    ).json()
+    assert work_one(database)
+    report = client.get(f"/api/v1/research/{p['id']}/report").json()
+    assert (
+        not report["evidence"] and report["finding_checks"][0]["status"] == "Supported"
+    )
+    n = report["findings"][0]["citations"][0]
+    assert (
+        report["table_evidence"][n - 1]["url"]
+        == report["finding_checks"][0]["sources"][0]
+    )

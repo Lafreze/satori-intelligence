@@ -13,10 +13,16 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
-from satori.claim_checks import ComparisonScope, audit_comparison, finding_verdict
+from satori.claim_checks import (
+    ComparisonScope,
+    audit_comparison,
+    finding_verdict,
+    table_passages,
+)
 from satori.embeddings import MODEL, index_batch
 from satori.reports import (
     PROMPT_VERSION,
+    Citable,
     Evidence,
     Finding,
     ModelOutputError,
@@ -56,6 +62,7 @@ class Report(BaseModel):
     eligible: int
     indexed: int
     evidence: list[Evidence]
+    table_evidence: list[Citable] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
     comparison: dict | None = None
     finding_checks: list[dict] = Field(default_factory=list)
@@ -233,7 +240,11 @@ def run_project(engine: sa.Engine, project: Project) -> None:
         report.limitations.append(
             f"Semantic coverage at retrieval was {result.indexed} of {result.eligible} eligible records."
         )
-    if not evidence:
+    if request.synthesis and report.comparison:
+        report.table_evidence = table_passages(
+            report.comparison, request.question, len(evidence)
+        )
+    if not evidence and not report.table_evidence:
         step("NeedsReview", "No matching evidence in the selected scope.", report)
         return
     step("Analyzing", f"Captured {len(evidence)} revision-specific excerpts.", report)
@@ -242,7 +253,9 @@ def run_project(engine: sa.Engine, project: Project) -> None:
     if request.synthesis:
         report.model = project.settings["model"]
         report.method = "Model-assisted synthesis"
-        report.prompt_version = PROMPT_VERSION
+        report.prompt_version = PROMPT_VERSION + (
+            "-tables" if report.table_evidence else ""
+        )
         report.limitations.append(
             "Model findings are interpretations. Check the cited passages for support."
         )
@@ -250,7 +263,10 @@ def run_project(engine: sa.Engine, project: Project) -> None:
             if configured_model() != report.model:
                 raise ValueError("Configured model changed after submission")
             summary, report.usage = synthesize(
-                request.question, evidence, request.language, request.max_output_tokens
+                request.question,
+                [*evidence, *report.table_evidence],
+                request.language,
+                request.max_output_tokens,
             )
             report.findings = summary.findings
             message = "Cited model findings and verified source excerpts are ready."
@@ -284,7 +300,8 @@ def run_project(engine: sa.Engine, project: Project) -> None:
         ):
             raise ValueError("Source revision verification failed")
     report.finding_checks = [
-        finding_verdict(f, report.evidence, report.comparison) for f in report.findings
+        finding_verdict(f, report.evidence, report.comparison, report.table_evidence)
+        for f in report.findings
     ]
     step(final_status, message, report)
 
