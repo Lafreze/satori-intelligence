@@ -6,6 +6,7 @@ from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
 from satori.analytics import Analytics, report
+from satori.insights import router as insights_router
 from satori.research_api import router as research_router
 from satori.schemas import (
     Bookmark,
@@ -22,6 +23,7 @@ from satori.watch_api import router as watch_router
 app = FastAPI(title="Satori Intelligence", version="0.1.0")
 app.include_router(research_router)
 app.include_router(watch_router)
+app.include_router(insights_router)
 prefix = "/api/v1"
 cols = db.documents.c
 

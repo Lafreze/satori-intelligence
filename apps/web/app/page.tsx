@@ -12,6 +12,7 @@ import {
   Rss,
   Telescope,
 } from "lucide-react";
+import { OverviewSignals } from "@/components/trends";
 import { Field } from "@/components/field";
 import { Coverage, Empty, PaperList } from "@/components/papers";
 import {
@@ -87,6 +88,7 @@ export default async function Dashboard() {
           value={tr(data.latest_run?.status ?? "Awaiting data")}
         />
       </div>
+      <OverviewSignals />
       <div className="overview-grid">
         <section className="panel">
           <div className="section-head">

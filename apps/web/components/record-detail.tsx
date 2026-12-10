@@ -117,6 +117,9 @@ export async function RecordDetail({
       {(await isOwner()) && <BookmarkEditor item={paper} />}
       <section className="panel article-body">
         <h2>{tr("Source record")}</h2>
+        <Link className="text-link" href={"/graph?document_id=" + id}>
+          {tr("Explore record relationships")} ↗
+        </Link>
         <dl>
           {[
             [tr("Primary category"), tr(subject(paper.primary_topic))],

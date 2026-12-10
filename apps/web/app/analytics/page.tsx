@@ -1,5 +1,7 @@
 import { formatDate } from "@/lib/locale";
 import { getUI, getLocale } from "@/lib/ui";
+import { TrendPanel, RepoMomentum } from "@/components/trends";
+import { sourceFilter, queryPath, type TrendReport } from "@/lib/insights";
 import Link from "next/link";
 import { read, sourceName, type Source } from "@/lib/api";
 export async function generateMetadata() {
@@ -22,13 +24,18 @@ type Report = {
 export default async function Analytics({
   searchParams,
 }: {
-  searchParams: Promise<{ days?: string }>;
+  searchParams: Promise<{ days?: string; source?: string; topic?: string }>;
 }) {
   const tr = await getUI();
   const locale = await getLocale();
-  const selected = (await searchParams).days;
+  const params = await searchParams,
+    selected = params.days,
+    source = sourceFilter(params.source);
   const days = selected === "7" || selected === "90" ? selected : "30";
-  const data = await read<Report>("analytics?days=" + days);
+  const [data, trends] = await Promise.all([
+    read<Report>("analytics?days=" + days),
+    read<TrendReport>(queryPath("insights/trends", { days, source })),
+  ]);
   const daily = new Map<string, Partial<Record<Source, number>>>();
   for (const row of data.daily) {
     const counts = daily.get(row.day) ?? {};
@@ -49,18 +56,34 @@ export default async function Analytics({
             key={n}
             aria-current={days === n ? "page" : undefined}
             className="range"
-            href={"/analytics?days=" + n}
+            href={queryPath("/analytics", {
+              days: n,
+              source,
+              topic: params.topic,
+            })}
           >
             {n} {tr("days")}{" "}
           </Link>
         ))}
         <span className="subnote">
-          {formatDate(data.since, locale)} – {formatDate(data.until, locale)}{" "}
-          UTC
+          {formatDate(trends.since, locale)} –{" "}
+          {formatDate(trends.until, locale)} UTC
         </span>
       </div>
+      <TrendPanel
+        data={trends}
+        days={days}
+        source={source}
+        slug={params.topic}
+      />
+      {(!source || source === "github") && (
+        <RepoMomentum items={trends.repositories} />
+      )}
       <section className="panel article-body">
         <h2>{tr("Collection quality")}</h2>
+        <p className="subnote">
+          {tr("All sources")} · {data.since} – {data.until} UTC
+        </p>
         <p className="subnote">
           {tr(
             "Finished live requests in this period, including historical backfill pages.",
@@ -103,8 +126,11 @@ export default async function Analytics({
       <section className="panel article-body">
         <h2>{tr("Publications in the index")}</h2>
         <p className="subnote">
+          {tr("All sources")} · {data.since} – {data.until} UTC
+        </p>
+        <p className="subnote">
           {tr(
-            "Counts use the original publication or creation date for repositories. Days with indexed publications are shown.",
+            "Counts use the original publication date, or creation date for repositories. Days with indexed publications are shown.",
           )}{" "}
         </p>
         <div className="observations">

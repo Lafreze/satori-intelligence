@@ -47,6 +47,10 @@ docker compose -p satori-fixture run --rm --no-deps -v "$PWD/tests/fixtures:/fix
 docker compose -p satori-fixture run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --source rss --file /fixtures/synthetic.rss
 ```
 
+## Trends and the knowledge graph
+
+Open **Analytics** to compare the last 7, 30 or 90 complete UTC days with the preceding period. Select a technology and source to see publication counts, share change, daily values and records behind either period. **Knowledge graph** lets readers follow a technology to a mentioning document and inspect its topics, attribution and archive receipt. The overview highlights the three most mentioned technologies over the last 30 complete days.
+
 ## Watchtower and public access
 
 Open **Watchtower** to read published topics and their report history. The owner can create a private topic, choose sources, keywords, optional semantic similarity, daily or weekly Japan time, report language, template, change-count alert and maximum records per report. The first run checks records observed in the last seven days. Later reports distinguish previously unseen documents from new revisions. Excess matches remain eligible for later runs. Each entry links to its original and includes the archived receipt checksum. A change alert appears in the report when its threshold is reached. Paused topics retain their history. Reporting uses stored source metadata and has zero generative-model token cost.

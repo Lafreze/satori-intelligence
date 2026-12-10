@@ -164,6 +164,28 @@ watch_seen = sa.Table(
 )
 
 
+technologies = sa.Table(
+    "technology_topics",
+    metadata,
+    sa.Column("slug", sa.Text, primary_key=True),
+    sa.Column("label", sa.Text, nullable=False),
+    sa.Column("pattern", sa.Text, nullable=False),
+)
+mentions = sa.Table(
+    "document_topic_mentions",
+    metadata,
+    sa.Column(
+        "document_id",
+        sa.ForeignKey("documents.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    sa.Column("topic", sa.ForeignKey("technology_topics.slug"), primary_key=True),
+    sa.Column("field", sa.Text, nullable=False),
+    sa.Column("matched_text", sa.Text, nullable=False),
+    sa.Index("ix_mentions_topic_document", "topic", "document_id"),
+)
+
+
 @cache
 def engine() -> sa.Engine:
     if url := os.environ.get("DATABASE_URL"):

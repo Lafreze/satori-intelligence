@@ -1,4 +1,8 @@
 {
+  "No tracked technologies were mentioned in this period.": [
+    "本期收录的资料中未提及已跟踪的技术。",
+    "この期間の収録資料には、追跡対象の技術への言及がありません。"
+  ],
   "All indexed sources": ["全部已索引来源", "すべての収集元"],
   "All sources": ["全部来源", "すべての情報源"],
   "All subjects": ["全部学科", "すべての分野"],
@@ -464,5 +468,91 @@
   "Worker could not finish this request.": [
     "后台进程未能完成请求。",
     "バックグラウンド処理を完了できませんでした。"
+  ],
+  "Knowledge graph": ["知识图谱", "ナレッジグラフ"],
+  "Industry and technology trends": ["行业与技术趋势", "業界・技術トレンド"],
+  "Most mentioned technologies": [
+    "收录资料中提及最多的技术",
+    "収録資料で言及の多い技術"
+  ],
+  "30 complete days": ["最近 30 个完整日", "直近30日間（当日を除く）"],
+  "Explore trends": ["查看趋势", "トレンドを見る"],
+  "Explore the knowledge graph": ["探索知识图谱", "ナレッジグラフを開く"],
+  "Explore record relationships": [
+    "查看这条资料的关系图",
+    "この資料の関係をたどる"
+  ],
+  "Tracked technologies": ["跟踪的技术", "対象技術"],
+  "Current period": ["本期", "今期"],
+  "Previous period": ["上期", "前期"],
+  "Share change (pp)": ["提及占比变化（百分点）", "言及率の差（ポイント）"],
+  "Daily matching records": ["每日匹配记录数", "日別の該当件数"],
+  "Indexed records in each period": [
+    "两期收录总数（本期 / 上期）",
+    "各期間の全収録件数（今期 / 前期）"
+  ],
+  "Current evidence": ["查看本期资料", "今期の資料を見る"],
+  "Previous evidence": ["查看上期资料", "前期の資料を見る"],
+  "Daily values and source coverage": [
+    "每日数据与来源分布",
+    "日別件数と情報源の内訳"
+  ],
+  "Repository momentum": ["开源仓库动态", "リポジトリの動向"],
+  "Observed interval (UTC)": ["观测区间（UTC）", "観測区間（UTC）"],
+  "Observations": ["观测次数", "観測回数"],
+  "Star change": ["星标变化", "スター増減"],
+  "No repository observations in this period.": [
+    "本期没有仓库观测记录。",
+    "期間内の観測記録はありません。"
+  ],
+  "Repository": ["代码仓库", "リポジトリ"],
+  "Technology": ["技术", "技術"],
+  "Paper": ["论文", "論文"],
+  "Category": ["分类", "分類"],
+  "Author": ["作者", "著者"],
+  "Publisher": ["发布方", "発行元"],
+  "Repository owner": ["仓库所有者", "リポジトリ所有者"],
+  "Source relationships": ["来源关系", "出典のある関係"],
+  "Explore": ["查看关系", "関係を表示"],
+  "Show all time": ["查看全部时间", "全期間を表示"],
+  "Relationship explorer": ["关系浏览器", "関係をたどる"],
+  "All time": ["全部时间", "全期間"],
+  "Industry article": ["行业文章", "業界記事"],
+  "Mentions": ["提及", "言及"],
+  "Mentioned in": ["被资料提及", "言及した資料"],
+  "Classified as": ["所属分类", "分類"],
+  "Authored by": ["作者为", "著者"],
+  "Owned by": ["所属账户", "所有者"],
+  "Published by": ["发布方为", "発行元"],
+  "No matching relationships in this scope.": [
+    "此范围内没有匹配的资料。",
+    "この範囲に該当する資料はありません。"
+  ],
+  "Relationships shown": ["当前关系", "表示中の関係"],
+  "Previous relationships": ["上一组关系", "前の関係"],
+  "Next relationships": ["下一组关系", "次の関係"],
+  "Relationship evidence": ["关系依据", "関係の根拠"],
+  "Attribution": ["署名", "クレジット"],
+  "Explore this node": ["以此节点展开", "このノードを展開"],
+  "Original source": ["原始来源", "原典"],
+  "AI agents": ["AI 智能体", "AI エージェント"],
+  "Agent memory": ["智能体记忆", "エージェントの記憶"],
+  "Retrieval-augmented generation": ["检索增强生成", "検索拡張生成"],
+  "Multimodal models": ["多模态模型", "マルチモーダルモデル"],
+  "Inference optimization": ["推理优化", "推論の最適化"],
+  "Reasoning models": ["推理模型", "推論モデル"],
+  "Model evaluation": ["模型评估", "モデル評価"],
+  "Diffusion models": ["扩散模型", "拡散モデル"],
+  "Each record counts once per technology when a tracked phrase appears in its title or description. Share is relative to all indexed records from the selected sources in each period.": [
+    "标题或简介中出现跟踪词组即计入，同一资料对每项技术只计一次。占比以所选来源在该期的全部收录资料为分母。",
+    "タイトルまたは概要に対象語句が現れた資料を、技術ごとに1件として集計します。言及率の母数は選択した情報源の各期間の全収録件数です。"
+  ],
+  "Compare the first and last star counts observed in the selected period. A single observation has no change estimate.": [
+    "比较所选期间内首次与末次实际观测的星标数。只有一次观测时不计算增量。",
+    "期間内の最初と最後の観測値からスター増減を計算します。観測が1回の場合は差を表示しません。"
+  ],
+  "Select a connection to inspect its source. Follow a technology or document to explore its other relationships.": [
+    "选择一条关系查看来源，再沿技术或资料节点继续探索。",
+    "関係を選ぶと出典を確認できます。技術や資料のノードから関連情報をたどれます。"
   ]
 }

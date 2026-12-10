@@ -11,6 +11,7 @@ import {
   BookOpen,
   ChevronRight,
   Compass,
+  Network,
   Radar,
   Layers3,
   Menu,
@@ -33,6 +34,7 @@ const links = [
   { path: "/research", label: "Research", icon: Telescope },
   { path: "/watchtower", label: "Watchtower", icon: Radar },
   { path: "/knowledge", label: "Knowledge", icon: Bookmark },
+  { path: "/graph", label: "Knowledge graph", icon: Network },
   { path: "/analytics", label: "Analytics", icon: Layers3 },
   { path: "/activity", label: "Ingestion runs", icon: Activity },
 ];
@@ -51,7 +53,8 @@ function ThemeControl() {
   }
   return (
     <Button
-      variant="outline"
+      className="theme-control"
+      variant="ghost"
       size="icon"
       onClick={toggle}
       aria-label={dark ? tr("Use light theme") : tr("Use dark theme")}
