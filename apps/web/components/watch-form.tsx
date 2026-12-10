@@ -46,7 +46,7 @@ export function WatchForm({ watch }: { watch?: Watch }) {
                 value={v}
                 defaultChecked={s ? s.sources.includes(v) : true}
               />
-              {["arXiv", "GitHub", "Hugging Face Blog"][i]}
+              {["arXiv", "GitHub", t("Official blogs")][i]}
             </label>
           ))}
         </div>

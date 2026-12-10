@@ -53,6 +53,27 @@ def trend_data(engine: sa.Engine, days: int, source: Source | None, today: date)
                 topic["sources"][row.source] = (
                     topic["sources"].get(row.source, 0) + row.n
                 )
+        publishers = []
+        if source in (None, "rss"):
+            publishers = [
+                dict(row)
+                for row in conn.execute(
+                    sa.select(
+                        d.authors[sa.literal_column("1")].label("publisher"),
+                        m.topic,
+                        sa.func.count()
+                        .filter(d.published_at >= middle)
+                        .label("current"),
+                        sa.func.count()
+                        .filter(d.published_at < middle)
+                        .label("previous"),
+                    )
+                    .select_from(db.mentions.join(db.documents))
+                    .where(*filters, d.source == "rss")
+                    .group_by(d.authors[sa.literal_column("1")], m.topic)
+                    .order_by(d.authors[sa.literal_column("1")])
+                ).mappings()
+            ]
         repositories = (
             repo_activity(conn, middle, end) if source in (None, "github") else []
         )
@@ -76,6 +97,7 @@ def trend_data(engine: sa.Engine, days: int, source: Source | None, today: date)
             topics.values(), key=lambda x: (-x["current"], -x["previous"], x["slug"])
         ),
         "repositories": repositories,
+        "publishers": publishers,
     }
 
 
@@ -180,7 +202,7 @@ def graph(
             if not doc:
                 raise HTTPException(404, "Record not found")
             ref = document_ref(doc)
-            edges = []
+            edges = citation_edges(conn, doc, ref) if doc.source == "arxiv" else []
             for row in conn.execute(
                 sa.select(t.slug, t.label, m.field, m.matched_text)
                 .select_from(db.mentions.join(db.technologies))
@@ -278,3 +300,139 @@ def graph(
             "total": records[0].total if records else 0,
             "edges": edges,
         }
+
+
+def citation_edges(conn, doc, ref):
+    c = db.paper_citations.c
+    work = conn.execute(
+        sa.select(db.paper_citations).where(c.document_id == doc.id)
+    ).first()
+    if not work or not work.work_id:
+        return []
+    local = {
+        r.work_id: r
+        for r in conn.execute(
+            sa.select(c.work_id, c.document_id, c.title).where(c.work_id.in_(work.refs))
+        )
+    }
+    labels = dict(
+        conn.execute(
+            sa.select(db.work_titles).where(db.work_titles.c.work_id.in_(work.refs))
+        ).all()
+    )
+
+    def edge(relation, citing, cited, target, label, checksum, checked, document_id):
+        return dict(
+            kind="arxiv" if document_id else "work",
+            label=label,
+            relation=relation,
+            field="OpenAlex references",
+            quote=f"{citing.split('/')[-1]} → {cited.split('/')[-1]}",
+            record=ref,
+            target=target,
+            target_document=document_id,
+            evidence_url=citing,
+            evidence_checksum=checksum,
+            evidence_date=checked,
+        )
+
+    result = []
+    for other in conn.execute(
+        sa.select(db.paper_citations)
+        .where(sa.literal(work.work_id) == sa.any_(c.refs))
+        .order_by(c.document_id)
+    ):
+        result.append(
+            edge(
+                "CITED_BY",
+                other.work_id,
+                work.work_id,
+                other.work_id,
+                other.title or other.work_id,
+                other.checksum,
+                other.checked_at,
+                other.document_id,
+            )
+        )
+    for url in sorted(work.refs, key=lambda r: (r not in local, r not in labels, r)):
+        peer = local.get(url)
+        result.append(
+            edge(
+                "CITES",
+                work.work_id,
+                url,
+                url,
+                (peer.title if peer else None) or labels.get(url) or url.split("/")[-1],
+                work.checksum,
+                work.checked_at,
+                peer.document_id if peer else None,
+            )
+        )
+    return result
+
+
+@router.get("/bibliography")
+def bibliography():
+    c = db.paper_citations.c
+    with db.engine().connect() as conn:
+        return [
+            dict(row)
+            for row in conn.execute(
+                sa.select(
+                    c.document_id,
+                    d.title,
+                    sa.func.cardinality(c.refs).label("references"),
+                )
+                .join_from(db.paper_citations, db.documents)
+                .where(sa.func.cardinality(c.refs) > 0)
+                .order_by(c.checked_at.desc(), c.document_id)
+                .limit(4)
+            ).mappings()
+        ]
+
+
+@router.get("/models")
+def models():
+    m = db.model_snapshots.c
+    with db.engine().connect() as conn:
+        return [
+            dict(row)
+            for row in conn.execute(
+                sa.select(db.model_snapshots).order_by(
+                    m.model_id, m.updated_at.desc(), m.observed_at.desc()
+                )
+            ).mappings()
+        ]
+
+
+@router.get("/publishers")
+def publishers():
+    with db.engine().connect() as conn:
+        return list(
+            conn.scalars(
+                sa.select(d.authors[sa.literal_column("1")])
+                .where(d.source == "rss")
+                .distinct()
+                .order_by(d.authors[sa.literal_column("1")])
+            )
+        )
+
+
+@router.get("/repositories/{document_id}/maintenance")
+def maintenance(document_id: int):
+    with db.engine().connect() as conn:
+        return [
+            dict(row)
+            for row in conn.execute(
+                sa.select(db.repo_signals)
+                .where(db.repo_signals.c.document_id == document_id)
+                .order_by(db.repo_signals.c.kind)
+            ).mappings()
+        ]
+
+
+@router.get("/coverage")
+def coverage():
+    from satori.analytics import observed_coverage
+
+    return observed_coverage(db.engine(), datetime.now(UTC).date())

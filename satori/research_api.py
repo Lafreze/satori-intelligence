@@ -1,10 +1,13 @@
 import asyncio
+from datetime import UTC, datetime
 from threading import BoundedSemaphore
-from typing import Annotated
+from typing import Annotated, Literal
 
 import sqlalchemy as sa
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
 from satori.reports import configured_model
@@ -150,3 +153,44 @@ async def events(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+class FindingReview(BaseModel):
+    verdict: Literal["Supported", "Partly supported", "Insufficient evidence"]
+    note: str = Field(max_length=2000)
+
+
+@router.get("/research/{project_id}/reviews")
+def reviews(project_id: int):
+    lookup(project_id)
+    with db.engine().connect() as conn:
+        return [
+            dict(row)
+            for row in conn.execute(
+                sa.select(db.finding_reviews).where(
+                    db.finding_reviews.c.project_id == project_id
+                )
+            ).mappings()
+        ]
+
+
+@router.put("/research/{project_id}/reviews/{finding}")
+def review(project_id: int, finding: int, data: FindingReview):
+    result = report(project_id)
+    if not 0 <= finding < len(result.findings):
+        raise HTTPException(404, "Finding not found")
+    values = dict(
+        project_id=project_id,
+        finding=finding,
+        **data.model_dump(),
+        reviewed_at=datetime.now(UTC),
+    )
+    with db.engine().begin() as conn:
+        conn.execute(
+            insert(db.finding_reviews)
+            .values(**values)
+            .on_conflict_do_update(
+                index_elements=["project_id", "finding"], set_=values
+            )
+        )
+    return values

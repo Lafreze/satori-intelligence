@@ -188,6 +188,12 @@ def test_model_verification(
     assert workspace.get(f"{API}/research/{pid}").json()["status"] == status
     report = workspace.get(f"{API}/research/{pid}/report").json()
     assert report["evidence"] and bool(report["findings"]) == (status == "Completed")
+    if report["findings"]:
+        path = f"{API}/research/{pid}"
+        review = {"verdict": "Partly supported", "note": "Check the cited population."}
+        assert workspace.put(path + "/reviews/0", json=review).status_code == 200
+        assert workspace.get(path + "/reviews").json()[0]["note"] == review["note"]
+        assert workspace.put(path + "/reviews/999", json=review).status_code == 404
     assert report["usage"] == {"prompt_tokens": 180, "completion_tokens": 35}
 
 

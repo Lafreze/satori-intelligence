@@ -69,3 +69,34 @@ def report(engine: sa.Engine, days: int) -> Analytics:
             sources=[SourceQuality(**row) for row in conn.execute(quality).mappings()],
             daily=[Volume(**row) for row in conn.execute(volumes).mappings()],
         )
+
+
+def observed_coverage(engine, today):
+    """Count UTC days with recorded routine fetches in a complete 30-day window."""
+    end = datetime.combine(today, datetime.min.time(), tzinfo=UTC)
+    start = end - timedelta(days=30)
+    r = db.runs.c
+    day = sa.cast(sa.func.timezone("UTC", r.started_at), sa.Date)
+    with engine.connect() as conn:
+        rows = conn.execute(
+            sa.select(
+                r.source,
+                sa.func.count(sa.distinct(day)).label("days"),
+                sa.func.count().filter(r.status == "completed").label("completed"),
+                sa.func.count().label("requests"),
+            )
+            .where(
+                r.started_at >= start,
+                r.started_at < end,
+                r.status.in_(["completed", "failed", "partial"]),
+                r.replay_of.is_(None),
+                r.request_url.startswith("https://"),
+                ~r.request_url.contains("sortBy=submittedDate"),
+            )
+            .group_by(r.source)
+        ).mappings()
+        return {
+            "start": start.date(),
+            "until": today - timedelta(days=1),
+            "sources": [dict(row) for row in rows],
+        }

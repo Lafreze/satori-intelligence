@@ -19,6 +19,12 @@ Loader = Callable[[], bytes | Payload]
 WORKER_LOCK = 730125
 
 
+def normalize(source, url, record):
+    if source == "rss":
+        return rss.normalize(record, url if url in rss.FEEDS else rss.FEED_URL)
+    return CONNECTORS[source].normalize(record)
+
+
 def record_error(stage: str, message: str, entry: int | None = None) -> dict:
     issue = Issue(stage=stage, message=message, entry=entry).model_dump()
     logger.error(json.dumps(issue))
@@ -165,7 +171,7 @@ def _run(
         with conn.begin():
             for index, record in enumerate(records, start=1):
                 try:
-                    paper = connector.normalize(record)
+                    paper = normalize(source, url, record)
                 except (ValueError, ValidationError) as exc:
                     message = (
                         str(exc)

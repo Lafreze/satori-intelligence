@@ -3,7 +3,7 @@ import { getUI, getLocale } from "@/lib/ui";
 import type { Ranking } from "@/lib/research";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, FileText, ScanLine } from "lucide-react";
-import { type Paper, subject, sourceName, recordPath } from "@/lib/api";
+import { type Paper, subject, publisherName, recordPath } from "@/lib/api";
 
 import { isOwner } from "@/lib/access";
 export async function PaperList({
@@ -26,7 +26,7 @@ export async function PaperList({
           <div className="paper-copy">
             <div className="meta">
               <span className="tag">{paper.primary_topic}</span>
-              <span>{sourceName[paper.source]}</span>
+              <span>{publisherName(paper)}</span>
               <i /> <time>{formatDate(paper.updated_at, locale)}</time>
             </div>
             <h3>

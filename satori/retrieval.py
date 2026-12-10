@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from satori import db
 from satori.embeddings import MODEL, encoder
+from satori.query_terms import expand
 from satori.schemas import Document, Source
 
 RRF_K = 60
@@ -56,6 +57,7 @@ def rank(
     mode: Mode = "hybrid",
     public_view: bool = False,
 ) -> Ranking:
+    question = expand(question)
     d, e = db.documents.c, db.embeddings.c
     conditions = []
     if scope.source:

@@ -30,7 +30,10 @@ def watches(public_only: bool = False):
 
 @router.get("/{watch_id}")
 def detail(
-    watch_id: int, public_only: bool = False, before: int | None = Query(None, ge=1)
+    watch_id: int,
+    public_only: bool = False,
+    alerts_only: bool = False,
+    before: int | None = Query(None, ge=1),
 ):
     with db.engine().connect() as conn:
         watch = (
@@ -41,6 +44,8 @@ def detail(
         if not watch:
             raise HTTPException(404, "Topic not found")
         query = sa.select(db.watch_reports).where(r.watch_id == watch_id)
+        if alerts_only:
+            query = query.where(r.alert)
         if before:
             query = query.where(r.id < before)
         rows = list(conn.execute(query.order_by(r.id.desc()).limit(11)).mappings())

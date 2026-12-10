@@ -39,7 +39,7 @@ export default async function Topic({
       <div className="meta">
         <span className="tag">{t(w.active ? "Tracking" : "Paused")}</span>
         {schedule(w, t)} ·{" "}
-        {w.settings.sources.map((s) => sourceName[s]).join(" / ")}
+        {w.settings.sources.map((s) => t(sourceName[s])).join(" / ")}
       </div>
       <p>{w.settings.keywords.join(" · ")}</p>
       {w.active && (
@@ -69,6 +69,16 @@ export default async function Topic({
             <WatchForm watch={w} />
           </details>
         </>
+      )}
+      {w.public && (
+        <div className="evidence-links">
+          <a href={`/watchtower/${w.id}/feed`}>
+            {t("Subscribe to reports")} · RSS
+          </a>
+          <a href={`/watchtower/${w.id}/feed?alerts=1`}>
+            {t("Alerts only")} · RSS
+          </a>
+        </div>
       )}
       <h2>{t("Report history")}</h2>
       {!w.reports.length && (
@@ -101,7 +111,8 @@ export default async function Topic({
                 <span className="tag">
                   {t(item.previous ? "Updated" : "New")}
                 </span>
-                {sourceName[item.source]} · {item.external_id} · v{item.version}
+                {t(sourceName[item.source])} · {item.external_id} · v
+                {item.version}
               </div>
               <h3>
                 <a

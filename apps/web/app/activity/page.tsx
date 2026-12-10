@@ -29,7 +29,7 @@ export default async function Activity() {
           <details key={run.id} className="run">
             <summary>
               <b>
-                {sourceName[run.source]} {tr("· Run")} {run.id}
+                {tr(sourceName[run.source])} {tr("· Run")} {run.id}
               </b>
               <span>
                 {new Date(run.started_at)

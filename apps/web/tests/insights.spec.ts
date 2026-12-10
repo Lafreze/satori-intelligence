@@ -10,7 +10,7 @@ test("explore observed trends and the source behind a graph edge", async ({
   ).toBeVisible();
   await page
     .locator(".signal-sources")
-    .getByRole("link", { name: "Hugging Face Blog" })
+    .getByRole("link", { name: "Official blogs" })
     .click();
   await expect(page).toHaveURL(/source=rss/);
   await page.getByRole("link", { name: "Current evidence" }).click();

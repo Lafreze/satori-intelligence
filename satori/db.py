@@ -198,3 +198,67 @@ def engine() -> sa.Engine:
         database=os.environ.get("POSTGRES_DB", "satori"),
     )
     return sa.create_engine(url, pool_pre_ping=True)
+
+
+paper_citations = sa.Table(
+    "paper_citations",
+    metadata,
+    sa.Column(
+        "document_id",
+        sa.ForeignKey("documents.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    sa.Column("work_id", sa.Text, index=True),
+    sa.Column("title", sa.Text),
+    sa.Column("refs", ARRAY(sa.Text), nullable=False),
+    sa.Column("checksum", sa.ForeignKey("raw_objects.sha256")),
+    sa.Column("checked_at", timestamp, nullable=False),
+)
+
+model_snapshots = sa.Table(
+    "model_snapshots",
+    metadata,
+    sa.Column("model_id", sa.Text, primary_key=True),
+    sa.Column("revision", sa.Text, primary_key=True),
+    sa.Column("observed_at", timestamp, nullable=False),
+    sa.Column("updated_at", timestamp, nullable=False),
+    sa.Column("task", sa.Text),
+    sa.Column("license", sa.Text),
+    sa.Column("library", sa.Text),
+    sa.Column("checksum", sa.ForeignKey("raw_objects.sha256"), nullable=False),
+)
+
+work_titles = sa.Table(
+    "openalex_titles",
+    metadata,
+    sa.Column("work_id", sa.Text, primary_key=True),
+    sa.Column("title", sa.Text, nullable=False),
+)
+
+repo_signals = sa.Table(
+    "repo_signals",
+    metadata,
+    sa.Column(
+        "document_id",
+        sa.ForeignKey("documents.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    sa.Column("kind", sa.Text, primary_key=True),
+    sa.Column("observed_at", timestamp, nullable=False),
+    sa.Column("checksum", sa.ForeignKey("raw_objects.sha256"), nullable=False),
+    sa.Column("info", JSONB, nullable=False),
+)
+
+finding_reviews = sa.Table(
+    "finding_reviews",
+    metadata,
+    sa.Column(
+        "project_id",
+        sa.ForeignKey("research_projects.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    sa.Column("finding", sa.Integer, primary_key=True),
+    sa.Column("verdict", sa.Text, nullable=False),
+    sa.Column("note", sa.Text, nullable=False),
+    sa.Column("reviewed_at", timestamp, nullable=False),
+)

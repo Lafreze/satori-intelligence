@@ -2,7 +2,7 @@ export type Source = "arxiv" | "github" | "rss";
 export const sourceName: Record<Source, string> = {
   arxiv: "arXiv",
   github: "GitHub",
-  rss: "Hugging Face Blog",
+  rss: "Official blogs",
 };
 export type Paper = {
   source: Source;
@@ -101,3 +101,6 @@ export type Snapshot = {
   forks: number;
   open_issues: number;
 };
+
+export const publisherName = (doc: Paper) =>
+  doc.source === "rss" ? doc.authors[0] : sourceName[doc.source];

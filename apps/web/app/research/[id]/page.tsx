@@ -10,7 +10,7 @@ import {
   type ResearchEvent,
 } from "@/lib/research";
 import { Progress } from "@/components/research-progress";
-import { cancelResearch } from "../actions";
+import { cancelResearch, reviewFinding } from "../actions";
 import { Button } from "@/components/ui/button";
 export default async function Detail({
   params,
@@ -30,6 +30,11 @@ export default async function Detail({
     project.has_report && terminal(project.status)
       ? await read<Report>(path + "/report")
       : null;
+  const reviews = report
+    ? await read<{ finding: number; verdict: string; note: string }[]>(
+        path + "/reviews",
+      )
+    : [];
   const scope = project.settings;
   return (
     <article className="detail">
@@ -43,7 +48,7 @@ export default async function Detail({
       <div className="topic-list">
         <span className="tag">{tr(project.status)}</span>
         <span className="subnote">
-          {scope.source ? sourceName[scope.source] : tr("All sources")}{" "}
+          {scope.source ? tr(sourceName[scope.source]) : tr("All sources")}{" "}
           {tr("· up to")} {scope.max_sources} {tr("sources")}
           {scope.since && " " + tr("· from") + " " + scope.since}
           {scope.until && " " + tr("· through") + " " + scope.until}
@@ -78,14 +83,64 @@ export default async function Detail({
               </p>
             )}
             {report.findings.map((f, i) => (
-              <p key={i}>
-                {f.text}{" "}
-                {f.citations.map((n) => (
-                  <a className="text-link" key={n} href={"#evidence-" + n}>
-                    [{n}]{" "}
-                  </a>
-                ))}
-              </p>
+              <div key={i}>
+                <p>
+                  {f.text}{" "}
+                  {f.citations.map((n) => (
+                    <a className="text-link" key={n} href={"#evidence-" + n}>
+                      [{n}]{" "}
+                    </a>
+                  ))}
+                </p>
+                <details className="lab-case">
+                  <summary>
+                    {tr("Evidence review")} ·{" "}
+                    {tr(
+                      reviews.find((r) => r.finding === i)?.verdict ??
+                        "Unreviewed",
+                    )}
+                  </summary>
+                  <form
+                    className="preference-form"
+                    action={reviewFinding.bind(null, project.id, i)}
+                  >
+                    <label>
+                      {tr("Verdict")}
+                      <select
+                        name="verdict"
+                        required
+                        defaultValue={
+                          reviews.find((r) => r.finding === i)?.verdict ?? ""
+                        }
+                      >
+                        <option disabled value="">
+                          —
+                        </option>
+                        {[
+                          "Supported",
+                          "Partly supported",
+                          "Insufficient evidence",
+                        ].map((v) => (
+                          <option key={v} value={v}>
+                            {tr(v)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {tr("Review note")}
+                      <textarea
+                        name="note"
+                        maxLength={2000}
+                        defaultValue={
+                          reviews.find((r) => r.finding === i)?.note ?? ""
+                        }
+                      />
+                    </label>
+                    <Button variant="outline">{tr("Save review")}</Button>
+                  </form>
+                </details>
+              </div>
             ))}
             {report.limitations.map((t) => (
               <p key={t} className="subnote">
@@ -103,7 +158,7 @@ export default async function Detail({
                 <span className="tag">
                   {tr("Source")} {e.number}
                 </span>
-                {sourceName[e.source]} · {tr(e.field)}
+                {tr(sourceName[e.source])} · {tr(e.field)}
               </div>
               <h2>{e.title}</h2>
               <blockquote>{e.quote}</blockquote>

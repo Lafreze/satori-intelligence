@@ -1,3 +1,4 @@
+import { preferences } from "@/lib/preferences";
 import { getUI } from "@/lib/ui";
 import type { Ranking } from "@/lib/research";
 import Link from "next/link";
@@ -40,19 +41,27 @@ export async function Index({
       ? (params.source as Source)
       : "";
   const selected = source || choice;
+  const publisher =
+    view === "industry" && typeof params.publisher === "string"
+      ? params.publisher.slice(0, 100)
+      : "";
+  const publishers =
+    view === "industry" ? await read<string[]>("insights/publishers") : [];
   const q = typeof params.q === "string" ? params.q.slice(0, 200) : "";
   const topic =
     typeof params.topic === "string" ? params.topic.slice(0, 100) : "";
   const n = Number(params.page);
   const page = Number.isSafeInteger(n) && n > 0 && n <= 1000000 ? n : 1;
   const query = new URLSearchParams({ q, topic, page: String(page) });
+  if (publisher) query.set("publisher", publisher);
   if (selected) query.set("source", selected);
   if (view === "knowledge") query.set("saved", "true");
+  const defaultMode = view === "search" ? (await preferences()).mode : "hybrid";
   const mode =
     typeof params.mode === "string" &&
-    ["literal", "lexical", "semantic"].includes(params.mode)
+    ["hybrid", "literal", "lexical", "semantic"].includes(params.mode)
       ? params.mode
-      : "hybrid";
+      : defaultMode;
   const ranked = view === "search" && q.trim() && mode !== "literal";
   const [result, data] = await Promise.all([
     ranked
@@ -90,6 +99,7 @@ export async function Index({
         mode,
         source: selected,
         page: String(to),
+        ...(publisher ? { publisher } : {}),
       })
     );
   }
@@ -100,6 +110,11 @@ export async function Index({
       </div>
       <div className="heading">
         <h1>{tr(title)}</h1>
+        {view === "knowledge" && (
+          <a className="text-link" href="/knowledge/export" download>
+            {tr("Export notes and tags")} ↓
+          </a>
+        )}
       </div>
       <form
         className="filters"
@@ -122,6 +137,18 @@ export async function Index({
             maxLength={200}
           />
         </label>
+        {view === "industry" && (
+          <select
+            name="publisher"
+            defaultValue={publisher}
+            aria-label={tr("Publisher")}
+          >
+            <option value="">{tr("All publishers")}</option>
+            {publishers.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        )}
         {!source && (
           <select
             name="source"
@@ -131,7 +158,7 @@ export async function Index({
             <option value="">{tr("All sources")}</option>
             <option value="arxiv">arXiv</option>
             <option value="github">GitHub</option>
-            <option value="rss">Hugging Face Blog</option>
+            <option value="rss">{tr("Official blogs")}</option>
           </select>
         )}
         <select
@@ -195,7 +222,7 @@ export async function Index({
         ) : (
           <Empty
             path={path}
-            filtered={Boolean(q || topic || choice || page > 1)}
+            filtered={Boolean(q || topic || publisher || choice || page > 1)}
           />
         )}
         {!ranking && (last > 1 || page > 1) && (

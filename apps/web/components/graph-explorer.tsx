@@ -25,9 +25,12 @@ const kinds: Record<string, string> = {
   category: "Category",
   author: "Author",
   publisher: "Publisher",
+  work: "Scholarly work",
   owner: "Repository owner",
 };
 const relations: Record<string, string> = {
+  CITES: "Cites",
+  CITED_BY: "Cited by",
   MENTIONS: "Mentions",
   MENTIONED_IN: "Mentioned in",
   CLASSIFIED_AS: "Classified as",
@@ -97,7 +100,7 @@ export function GraphExplorer({
             : t("All time")}
           {source
             ? " · " +
-              { rss: "Hugging Face Blog", github: "GitHub", arxiv: "arXiv" }[
+              { rss: t("Official blogs"), github: "GitHub", arxiv: "arXiv" }[
                 source
               ]
             : ""}
@@ -223,9 +226,13 @@ export function GraphExplorer({
                 "/graph?" +
                 (edge.topic
                   ? "topic=" + edge.topic
-                  : "document_id=" + edge.record.id)
+                  : "document_id=" + (edge.target_document ?? edge.record.id))
               }
-              hidden={!edge.topic && data.focus.kind !== "technology"}
+              hidden={
+                !edge.target_document &&
+                !edge.topic &&
+                data.focus.kind !== "technology"
+              }
             >
               {t("Explore this node")} <ArrowRight size={14} />
             </Link>
@@ -237,17 +244,34 @@ export function GraphExplorer({
             >
               {t("View record")} <ArrowRight size={14} />
             </Link>
-            <a href={edge.record.url} target="_blank" rel="noreferrer">
+            {edge.target && (
+              <a href={edge.target} target="_blank" rel="noreferrer">
+                {t("Open linked work")} ↗
+              </a>
+            )}
+            <a
+              href={edge.evidence_url ?? edge.record.url}
+              target="_blank"
+              rel="noreferrer"
+            >
               {t("Original source")} <ArrowUpRight size={14} />
             </a>
           </div>
           <details>
             <summary>{t("Evidence provenance")}</summary>
             <p>
-              {t("Revision")} {edge.record.version} · {t("Collection run")} #
-              {edge.record.run_id}
+              {edge.evidence_date ? (
+                "OpenAlex · " + edge.evidence_date.slice(0, 10)
+              ) : (
+                <>
+                  {t("Revision")} {edge.record.version} · {t("Collection run")}{" "}
+                  #{edge.record.run_id}
+                </>
+              )}
             </p>
-            <code>SHA-256 · {edge.record.checksum}</code>
+            <code>
+              SHA-256 · {edge.evidence_checksum ?? edge.record.checksum}
+            </code>
           </details>
         </section>
       )}

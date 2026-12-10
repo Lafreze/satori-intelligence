@@ -1,6 +1,6 @@
 # Satori Intelligence
 
-A local-first research workspace for AI papers, open-source repositories and industry updates. Discover records across arXiv, GitHub and the Hugging Face blog, inspect their provenance and keep notes in a personal collection. Ask a question in Research to retrieve ranked evidence and save a report with traceable quotations.
+A local-first research workspace for AI papers, open-source repositories and industry updates. Discover records across arXiv, GitHub and official industry blogs, inspect their provenance and keep notes in a personal collection. Ask a question in Research to retrieve ranked evidence and save a report with traceable quotations.
 
 ![Satori Intelligence multi-source research workspace](docs/workspace.png)
 
@@ -21,7 +21,7 @@ docker compose stop
 docker compose start
 ```
 
-Keep the generated password with the existing database volume. For a custom query, batch size, polling interval or host ports, see [.env.example](.env.example). The default arXiv query is `cat:cs.AI`, the latest batch contains up to 25 papers and the polling interval is 24 hours. Configure comma-separated GitHub repository names with `GITHUB_REPOS`. The RSS source is the official Hugging Face blog. The database is internal to Compose. The web and API ports bind to loopback.
+Keep the generated password with the existing database volume. For a custom query, batch size, polling interval or host ports, see [.env.example](.env.example). The default arXiv query is `cat:cs.AI`, the latest batch contains up to 25 papers and the polling interval is 24 hours. Configure comma-separated GitHub repository names with `GITHUB_REPOS`. RSS collection includes Hugging Face, OpenAI, Google AI and Microsoft Research. Industry records can be filtered by publisher. The database is internal to Compose. The web and API ports bind to loopback.
 
 ## Read and inspect
 
@@ -51,9 +51,13 @@ docker compose -p satori-fixture run --rm --no-deps -v "$PWD/tests/fixtures:/fix
 
 Open **Analytics** to compare the last 7, 30 or 90 complete UTC days with the preceding period. Select a technology and source to see publication counts, share change, daily values and records behind either period. **Knowledge graph** lets readers follow a technology to a mentioning document and inspect its topics, attribution and archive receipt. The overview highlights the three most mentioned technologies over the last 30 complete days.
 
+The comparison table shows all tracked technologies for the same period. Publisher counts are based on collected articles. Set browser-local interests and preferred windows in **Preferences**. The graph also links exact arXiv DOI matches to OpenAlex references, with the archived work metadata checksum. Only observed citations are shown. A four-batch budget checks up to 160 papers per full collection cycle. Set an optional `OPENALEX_API_KEY` on the ingestion worker for authenticated requests. Ingestion also archives revisions for four public Hugging Face model cards and observes release, PR and CI metadata for tracked repositories. Run `python -m satori.catalog` to refresh enrichment independently.
+
+**Evaluation lab** presents a measured snapshot and individual failure cases for six known-item retrieval questions in English, Chinese and Japanese. To reproduce it against a populated local API, run `python benchmarks/multilingual.py --output apps/web/app/lab/retrieval.json`. Owners can independently review a finished report’s findings against the quoted evidence and export their saved collection with notes and tags from Knowledge.
+
 ## Watchtower and public access
 
-Open **Watchtower** to read published topics and their report history. The owner can create a private topic, choose sources, keywords, optional semantic similarity, daily or weekly Japan time, report language, template, change-count alert and maximum records per report. The first run checks records observed in the last seven days. Later reports distinguish previously unseen documents from new revisions. Excess matches remain eligible for later runs. Each entry links to its original and includes the archived receipt checksum. A change alert appears in the report when its threshold is reached. Paused topics retain their history. Reporting uses stored source metadata and has zero generative-model token cost.
+Open **Watchtower** to read published topics and their report history. Public topics offer RSS feeds for all reports and threshold alerts; private topics have no public feed. The owner can create a private topic, choose sources, keywords, optional semantic similarity, daily or weekly Japan time, report language, template, change-count alert and maximum records per report. The first run checks records observed in the last seven days. Later reports distinguish previously unseen documents from new revisions. Excess matches remain eligible for later runs. Each entry links to its original and includes the archived receipt checksum. A change alert appears in the report when its threshold is reached. Paused topics retain their history. Reporting uses stored source metadata and has zero generative-model token cost.
 
 Visitors can browse discovery, search, analytics and explicitly published watches. Existing research jobs, notes and raw ingestion logs require an owner session. Publishing a topic makes its entire report history visible. Removing publication makes the topic private again. The interface supports English, Simplified Chinese and Japanese, initially follows the browser language and remembers a manual selection. Source titles and quotations retain the publisher's language.
 

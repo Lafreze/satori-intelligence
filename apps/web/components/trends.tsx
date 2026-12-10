@@ -1,3 +1,4 @@
+import { preferences } from "@/lib/preferences";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Network, TrendingUp } from "lucide-react";
 import { getUI, getLocale } from "@/lib/ui";
@@ -17,13 +18,15 @@ function line(values: number[], height: number, width: number, max: number) {
 }
 
 export async function OverviewSignals() {
-  const [t, report] = await Promise.all([
+  const [t, report, prefs] = await Promise.all([
     getUI(),
     read<TrendReport>("insights/trends?days=30"),
+    preferences(),
   ]);
-  const leading = report.topics
-    .filter((topic) => topic.current > 0)
-    .slice(0, 3);
+  const followed = report.topics.filter((x) => prefs.topics.includes(x.slug));
+  const leading = followed.length
+    ? followed
+    : report.topics.filter((topic) => topic.current > 0).slice(0, 3);
   return (
     <section className="panel signals-preview">
       <div className="section-head">
@@ -36,7 +39,12 @@ export async function OverviewSignals() {
         </Link>
       </div>
       <p className="subnote">
-        {t("Most mentioned technologies")} · {t("30 complete days")} · UTC
+        {t(
+          followed.length
+            ? "Followed technologies"
+            : "Most mentioned technologies",
+        )}{" "}
+        · {t("30 complete days")} · UTC
       </p>
       <div className="signal-grid">
         {!leading.length && (
@@ -48,7 +56,7 @@ export async function OverviewSignals() {
           <Link
             key={x.slug}
             className="signal-tile"
-            href={"/analytics?topic=" + x.slug}
+            href={"/analytics?days=30&topic=" + x.slug}
           >
             <span>{t(x.label)}</span>
             <div>
@@ -119,7 +127,7 @@ export async function TrendPanel({
               href={route(selected.slug, s)}
               aria-current={source === s ? "page" : undefined}
             >
-              {s ? sourceName[s] : t("All sources")}
+              {s ? t(sourceName[s]) : t("All sources")}
             </Link>
           ))}
         </div>
@@ -196,7 +204,9 @@ export async function TrendPanel({
               <summary>{t("Daily values and source coverage")}</summary>
               <p>
                 {(["arxiv", "github", "rss"] as const)
-                  .map((s) => sourceName[s] + " " + (selected.sources[s] ?? 0))
+                  .map(
+                    (s) => t(sourceName[s]) + " " + (selected.sources[s] ?? 0),
+                  )
                   .join(" · ")}
               </p>
               <table>
@@ -222,6 +232,91 @@ export async function TrendPanel({
             </details>
           </div>
         </div>
+        <details className="article-body comparison">
+          <summary>{t("Compare tracked technologies")}</summary>
+          <div className="observations">
+            <table>
+              <thead>
+                <tr>
+                  {[
+                    "Technology",
+                    "Current period",
+                    "Previous period",
+                    "Share change (pp)",
+                  ].map((k) => (
+                    <th key={k}>{t(k)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {data.topics.map((x) => (
+                  <tr key={x.slug}>
+                    <td>
+                      <Link className="text-link" href={route(x.slug, source)}>
+                        {t(x.label)}
+                      </Link>
+                    </td>
+                    <td>{x.current}</td>
+                    <td>{x.previous}</td>
+                    <td>
+                      {x.share_change === null
+                        ? "—"
+                        : x.share_change.toLocaleString(locale, {
+                            signDisplay: "exceptZero",
+                          })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        {(!source || source === "rss") && (
+          <section className="article-body comparison">
+            <h3>
+              {t("Publisher coverage")} · {t(selected.label)}
+            </h3>
+            {data.publishers.some((p) => p.topic === selected.slug) ? (
+              <div className="observations">
+                <table>
+                  <thead>
+                    <tr>
+                      {["Publisher", "Current period", "Previous period"].map(
+                        (k) => (
+                          <th key={k}>{t(k)}</th>
+                        ),
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.publishers
+                      .filter((p) => p.topic === selected.slug)
+                      .map((p) => (
+                        <tr key={p.publisher}>
+                          <td>
+                            <Link
+                              className="text-link"
+                              href={queryPath("/industry", {
+                                publisher: p.publisher,
+                              })}
+                            >
+                              {p.publisher}
+                            </Link>
+                          </td>
+                          <td>{p.current}</td>
+                          <td>{p.previous}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="subnote">
+                {t("No publisher mentions in either period.")}
+              </p>
+            )}
+          </section>
+        )}
       </div>
     </section>
   );

@@ -3,6 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  Box,
+  FlaskConical,
+  Settings,
   Search,
   Telescope,
   GitFork,
@@ -29,6 +32,7 @@ const links = [
   { path: "/", label: "Overview", icon: Compass },
   { path: "/papers", label: "Paper index", icon: BookOpen },
   { path: "/repositories", label: "Repositories", icon: GitFork },
+  { path: "/models", label: "Model catalog", icon: Box },
   { path: "/industry", label: "Industry", icon: Rss },
   { path: "/search", label: "Search", icon: Search },
   { path: "/research", label: "Research", icon: Telescope },
@@ -36,6 +40,8 @@ const links = [
   { path: "/knowledge", label: "Knowledge", icon: Bookmark },
   { path: "/graph", label: "Knowledge graph", icon: Network },
   { path: "/analytics", label: "Analytics", icon: Layers3 },
+  { path: "/lab", label: "Evaluation lab", icon: FlaskConical },
+  { path: "/settings", label: "Preferences", icon: Settings },
   { path: "/activity", label: "Ingestion runs", icon: Activity },
 ];
 function ThemeControl() {

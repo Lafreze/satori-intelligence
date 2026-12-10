@@ -15,6 +15,12 @@ export type TrendReport = {
   current: number;
   previous: number;
   topics: Trend[];
+  publishers: {
+    publisher: string;
+    topic: string;
+    current: number;
+    previous: number;
+  }[];
   repositories: {
     id: number;
     title: string;
@@ -42,6 +48,11 @@ export type GraphEdge = {
   field: string;
   quote: string;
   record: GraphRecord;
+  target?: string;
+  target_document?: number;
+  evidence_url?: string;
+  evidence_checksum?: string;
+  evidence_date?: string;
 };
 export type Graph = {
   focus: { kind: string; label: string; topic?: string };

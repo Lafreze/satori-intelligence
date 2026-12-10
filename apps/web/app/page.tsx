@@ -18,6 +18,7 @@ import { Coverage, Empty, PaperList } from "@/components/papers";
 import {
   read,
   sourceName,
+  publisherName,
   recordPath,
   type Feed,
   type Overview,
@@ -59,7 +60,7 @@ export default async function Dashboard() {
                   <ArrowUpRight size={14} />
                 </Link>
                 <span>
-                  {sourceName[lead.source]} · {lead.primary_topic}
+                  {publisherName(lead)} · {lead.primary_topic}
                 </span>
               </>
             ) : (
@@ -115,7 +116,7 @@ export default async function Dashboard() {
             <dl>
               {(["arxiv", "github", "rss"] as const).map((source) => (
                 <div key={source}>
-                  <dt>{sourceName[source]}</dt>
+                  <dt>{tr(sourceName[source])}</dt>
                   <dd>{data.sources[source] ?? 0}</dd>
                 </div>
               ))}

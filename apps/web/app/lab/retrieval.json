@@ -1,0 +1,114 @@
+{
+  "measured": "2026-12-10T02:09:03.506380+00:00",
+  "corpus": 13204,
+  "embedded": 13204,
+  "model": "minishlab/potion-base-8M@bf8b056651a2c21b8d2565580b8569da283cab23:title-abstract-v1",
+  "questions": {
+    "en": [
+      "How do conversational agents organize lasting memories around entities?",
+      "open source voice agent supporting simultaneous two-way conversation",
+      "reuse discarded drafts after tokens are rejected during speculative inference",
+      "noisy handwritten exam sheets for evaluating document parsers",
+      "synthetic tables that preserve causal relationships using fuzzy distributions",
+      "predict critical changes in nautical navigation charts with graph networks"
+    ],
+    "zh": [
+      "对话智能体如何围绕实体组织长期记忆？",
+      "支持双向同时通话的开源语音智能体",
+      "推测解码中词元被拒后如何重用丢弃的草稿？",
+      "用于评估文档解析器的带噪手写试卷",
+      "使用模糊分布保留因果关系的合成数据表",
+      "如何用图神经网络预测航海图的关键变化？"
+    ],
+    "ja": [
+      "対話エージェントは実体ごとの長期記憶をどう整理するか",
+      "同時双方向会話を支えるオープンソースの音声エージェント",
+      "投機的デコードでトークンが棄却された後に草稿を再利用する方法",
+      "文書解析器の評価に使うノイズを含む手書き試験用紙",
+      "ファジー分布で因果関係を保存する合成データの表",
+      "海図の重要な変化をグラフニューラルネットで予測する方法"
+    ]
+  },
+  "targets": [
+    "2609.27279",
+    "2612.13684",
+    "2609.14717",
+    "2610.12363",
+    "2609.34349",
+    "2609.02996"
+  ],
+  "rows": [
+    {
+      "locale": "en",
+      "mode": "lexical",
+      "ranks": [2, null, 1, null, 1, 1],
+      "hits": 4,
+      "mrr": 0.583,
+      "median_ms": 59.6
+    },
+    {
+      "locale": "en",
+      "mode": "semantic",
+      "ranks": [1, null, 1, 1, 1, 1],
+      "hits": 5,
+      "mrr": 0.833,
+      "median_ms": 16.3
+    },
+    {
+      "locale": "en",
+      "mode": "hybrid",
+      "ranks": [1, null, 1, 4, 1, 1],
+      "hits": 5,
+      "mrr": 0.708,
+      "median_ms": 62.7
+    },
+    {
+      "locale": "zh",
+      "mode": "lexical",
+      "ranks": [3, null, null, null, 5, null],
+      "hits": 2,
+      "mrr": 0.089,
+      "median_ms": 26.3
+    },
+    {
+      "locale": "zh",
+      "mode": "semantic",
+      "ranks": [1, null, null, null, null, null],
+      "hits": 1,
+      "mrr": 0.167,
+      "median_ms": 14.0
+    },
+    {
+      "locale": "zh",
+      "mode": "hybrid",
+      "ranks": [1, null, null, null, null, null],
+      "hits": 1,
+      "mrr": 0.167,
+      "median_ms": 34.4
+    },
+    {
+      "locale": "ja",
+      "mode": "lexical",
+      "ranks": [3, null, null, null, 5, null],
+      "hits": 2,
+      "mrr": 0.089,
+      "median_ms": 26.6
+    },
+    {
+      "locale": "ja",
+      "mode": "semantic",
+      "ranks": [null, null, null, null, null, null],
+      "hits": 0,
+      "mrr": 0.0,
+      "median_ms": 17.3
+    },
+    {
+      "locale": "ja",
+      "mode": "hybrid",
+      "ranks": [3, null, null, null, 5, null],
+      "hits": 2,
+      "mrr": 0.089,
+      "median_ms": 32.9
+    }
+  ]
+}

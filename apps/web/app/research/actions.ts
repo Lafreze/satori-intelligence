@@ -47,3 +47,17 @@ export async function cancelResearch(id: number) {
   if (!response.ok) throw new Error("Could not cancel the research project");
   revalidatePath("/research/" + id);
 }
+
+export async function reviewFinding(id: number, index: number, data: FormData) {
+  await requireOwner();
+  const res = await fetch(base() + "/" + id + "/reviews/" + index, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      verdict: data.get("verdict"),
+      note: data.get("note") ?? "",
+    }),
+  });
+  if (!res.ok) throw new Error("Review could not be saved");
+  revalidatePath("/research/" + id);
+}

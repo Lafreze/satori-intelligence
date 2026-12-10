@@ -57,6 +57,7 @@ def documents(
     q: Annotated[str, Query(max_length=200)] = "",
     topic: Annotated[str, Query(max_length=100)] = "",
     source: Source | None = None,
+    publisher: Annotated[str, Query(max_length=100)] = "",
     saved: bool = False,
     public_view: bool = False,
 ) -> DocumentPage:
@@ -67,6 +68,8 @@ def documents(
         query = query.outerjoin(db.bookmarks)
     if source:
         query = query.where(cols.source == source)
+    if publisher:
+        query = query.where(cols.source == "rss", cols.authors[1] == publisher)
     if saved:
         query = query.where(db.bookmarks.c.document_id.is_not(None))
     if term := q.strip():
@@ -205,3 +208,25 @@ def repository_history(
 @app.get(prefix + "/analytics")
 def analytics(days: Annotated[int, Query(ge=1, le=90)] = 30) -> Analytics:
     return report(db.engine(), days)
+
+
+@app.get(prefix + "/collection/export")
+def export_collection():
+    with db.engine().connect() as conn:
+        return [
+            dict(row)
+            for row in conn.execute(
+                sa.select(
+                    cols.id,
+                    cols.title,
+                    cols.source,
+                    cols.canonical_url,
+                    cols.version,
+                    db.bookmarks.c.saved_at,
+                    db.bookmarks.c.note,
+                    db.bookmarks.c.tags,
+                )
+                .select_from(db.bookmarks.join(db.documents))
+                .order_by(cols.id)
+            ).mappings()
+        ]

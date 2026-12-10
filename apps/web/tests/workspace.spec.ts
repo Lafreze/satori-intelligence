@@ -24,7 +24,7 @@ test("open a sourced record from the brief", async ({ page }) => {
     page.getByRole("link", { name: /Open original on/ }),
   ).toHaveAttribute(
     "href",
-    /^https:\/\/(arxiv.org|github.com|huggingface.co)\//,
+    /^https:\/\/(arxiv\.org|github\.com|huggingface\.co|openai\.com|blog\.google|www\.microsoft\.com)\//,
   );
 });
 test("search, filter and clear the index", async ({ page }) => {

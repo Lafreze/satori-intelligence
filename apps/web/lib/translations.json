@@ -554,5 +554,98 @@
   "Select a connection to inspect its source. Follow a technology or document to explore its other relationships.": [
     "选择一条关系查看来源，再沿技术或资料节点继续探索。",
     "関係を選ぶと出典を確認できます。技術や資料のノードから関連情報をたどれます。"
-  ]
+  ],
+  "Official blogs": ["官方博客", "公式ブログ"],
+  "All publishers": ["全部发布方", "すべての発行元"],
+  "OpenAlex references": ["OpenAlex 参考文献", "OpenAlex 参考文献"],
+  "Cites": ["引用", "引用している"],
+  "Cited by": ["被引用", "引用されている"],
+  "Scholarly work": ["学术文献", "学術文献"],
+  "Open linked work": ["打开关联文献", "関連文献を開く"],
+  "Explore paper citations": ["探索论文引用", "論文の引用を調べる"],
+  "References": ["条参考文献", "件の参考文献"],
+  "Compare tracked technologies": ["并排比较跟踪技术", "追跡技術を比較"],
+  "Publisher coverage": ["各发布方提及量", "発行元別の言及数"],
+  "No publisher mentions in either period.": [
+    "两个时段均未收录发布方对该技术的提及。",
+    "いずれの期間にもこの技術への言及はありません。"
+  ],
+  "Model catalog": ["模型库", "モデルカタログ"],
+  "Tracked public model cards and revisions observed by the collector.": [
+    "跟踪公开模型卡，并保存采集时观察到的版本。",
+    "公開モデルカードと、収集時に確認したリビジョンを表示します。"
+  ],
+  "Task": ["任务类型", "タスク"],
+  "License": ["许可证", "ライセンス"],
+  "Library": ["框架", "ライブラリ"],
+  "Observed revisions": ["已收录版本", "収録したリビジョン"],
+  "Waiting for the first model refresh.": [
+    "等待首次模型采集。",
+    "モデルの初回収集を待っています。"
+  ],
+  "Preferences": ["偏好设置", "環境設定"],
+  "Default trend window": ["默认趋势周期", "既定の比較期間"],
+  "Defaults are saved in this browser.": [
+    "这些偏好保存在当前浏览器中。",
+    "設定はこのブラウザに保存されます。"
+  ],
+  "Subscribe to reports": ["订阅报告", "レポートを購読"],
+  "Alerts only": ["仅订阅提醒", "アラートのみ"],
+  "Export notes and tags": [
+    "导出收藏、笔记和标签",
+    "保存資料・メモ・タグを書き出す"
+  ],
+  "Evaluation lab": ["评估实验室", "評価ラボ"],
+  "Known-item retrieval on six research questions, each asked in three languages. Each question has one identified paper.": [
+    "六个研究问题各用三种语言提问，检查检索结果能否找到各题已知的目标论文。",
+    "6つの研究課題を3言語で検索し、各課題の対象論文が見つかるかを測定しました。"
+  ],
+  "Retrieval benchmark": ["检索评测", "検索ベンチマーク"],
+  "Hits in top 10": ["前十命中数", "上位10件のヒット数"],
+  "Median latency": ["延迟中位数", "応答時間の中央値"],
+  "Scores and latency were measured on the local evaluation corpus. A missing target scores zero.": [
+    "得分和延迟均基于本地评测语料。前十条未命中目标的题目记零分。",
+    "スコアと応答時間はローカルの評価用資料で測定しました。対象論文が上位10件に入らない場合は0点です。"
+  ],
+  "Query-level results": ["逐题结果", "設問別の結果"],
+  "Outside top 10": ["未进入前十", "上位10件圏外"],
+  "Run this search": ["重新检索", "この条件で検索"],
+  "Reported results": ["作者报告的结果", "著者が報告した結果"],
+  "Comparison or baseline": ["对照与基线", "比較・ベースライン"],
+  "Limitations": ["局限性", "限界"],
+  "Evidence in the abstract": ["摘要中的研究证据", "要旨に含まれる根拠"],
+  "Matching sentences from the authors’ abstract.": [
+    "以下摘自作者摘要，按匹配到的表述分类。",
+    "著者の要旨から該当する文を抜粋し、表現に基づいて分類しています。"
+  ],
+  "No matching sentence in the abstract.": [
+    "摘要中未匹配到相关表述。",
+    "要旨には該当する表現が見つかりませんでした。"
+  ],
+  "Last push": ["最近推送", "最終プッシュ"],
+  "Releases": ["发布版本", "リリース"],
+  "Pull requests": ["拉取请求", "プルリクエスト"],
+  "CI runs": ["持续集成运行", "CI 実行"],
+  "Maintenance signals": ["维护活动", "メンテナンス活動"],
+  "No entries observed": ["本次未观察到记录", "記録なし"],
+  "Evidence review": ["证据审阅", "根拠のレビュー"],
+  "Unreviewed": ["尚未审阅", "未レビュー"],
+  "Verdict": ["审阅结论", "判定"],
+  "Supported": ["证据支持", "根拠あり"],
+  "Partly supported": ["证据部分支持", "一部根拠あり"],
+  "Insufficient evidence": ["证据不足", "根拠不足"],
+  "Review note": ["审阅备注", "レビューのメモ"],
+  "Save review": ["保存审阅", "レビューを保存"],
+  "Follow technologies on the overview": [
+    "在总览中关注这些技术",
+    "概要でフォローする技術"
+  ],
+  "Followed technologies": ["已关注技术", "フォロー中の技術"],
+  "30-day collection coverage": ["近 30 天采集覆盖", "30日間の収集状況"],
+  "Days with a recorded routine fetch. Replays and historical backfills are excluded.": [
+    "按有常规采集记录的天数统计，排除重放与历史回填。",
+    "通常の取得記録がある日数です。再処理と過去データの補完は除きます。"
+  ],
+  "Observed days": ["有记录天数", "記録のある日数"],
+  "Completed requests": ["成功请求 / 总数", "成功件数 / 全件数"]
 }

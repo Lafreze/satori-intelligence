@@ -7,7 +7,7 @@ from pathlib import Path
 
 import sqlalchemy as sa
 
-from satori import db
+from satori import catalog, db
 from satori.connectors import arxiv, github, rss
 from satori.connectors.http import Payload, fetch
 from satori.ingestion import ingest
@@ -32,7 +32,8 @@ def targets(source: Source | str) -> Iterator[tuple[Source, str]]:
         ):
             yield "github", github.repo_url(slug)
     if source in ("all", "rss"):
-        yield "rss", rss.FEED_URL
+        for url in rss.FEEDS:
+            yield "rss", url
 
 
 def collect(engine: sa.Engine, source: Source, url: str) -> int:
@@ -116,6 +117,8 @@ def main() -> None:
                 collect(engine, source, url)
                 for source, url in targets(args.source or "all")
             ]
+        if not args.file and args.replay is None and args.source in (None, "all"):
+            catalog.refresh(engine)
         with engine.connect() as conn:
             rows = list(
                 conn.execute(

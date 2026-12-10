@@ -1,3 +1,4 @@
+import { preferences } from "@/lib/preferences";
 import { formatDate } from "@/lib/locale";
 import { getUI, getLocale } from "@/lib/ui";
 import { TrendPanel, RepoMomentum } from "@/components/trends";
@@ -29,11 +30,21 @@ export default async function Analytics({
   const tr = await getUI();
   const locale = await getLocale();
   const params = await searchParams,
-    selected = params.days,
+    selected = params.days ?? (await preferences()).days,
     source = sourceFilter(params.source);
   const days = selected === "7" || selected === "90" ? selected : "30";
-  const [data, trends] = await Promise.all([
+  const [data, trends, coverage] = await Promise.all([
     read<Report>("analytics?days=" + days),
+    read<{
+      start: string;
+      until: string;
+      sources: {
+        source: Source;
+        days: number;
+        completed: number;
+        requests: number;
+      }[];
+    }>("insights/coverage"),
     read<TrendReport>(queryPath("insights/trends", { days, source })),
   ]);
   const daily = new Map<string, Partial<Record<Source, number>>>();
@@ -80,6 +91,51 @@ export default async function Analytics({
         <RepoMomentum items={trends.repositories} />
       )}
       <section className="panel article-body">
+        <h2>{tr("30-day collection coverage")}</h2>
+        <p className="subnote">
+          {coverage.start} – {coverage.until} UTC ·{" "}
+          {tr(
+            "Days with a recorded routine fetch. Replays and historical backfills are excluded.",
+          )}
+        </p>
+        <div className="observations">
+          <table>
+            <thead>
+              <tr>
+                {[
+                  "Source",
+                  "Observed days",
+                  "Completed requests",
+                  "Success rate",
+                ].map((k) => (
+                  <th key={k}>{tr(k)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {(["arxiv", "github", "rss"] as const).map((s) => {
+                const row = coverage.sources.find((r) => r.source === s);
+                return (
+                  <tr key={s}>
+                    <td>{tr(sourceName[s])}</td>
+                    <td>{row?.days ?? 0} / 30</td>
+                    <td>
+                      {row?.completed ?? 0} / {row?.requests ?? 0}
+                    </td>
+                    <td>
+                      {row?.requests
+                        ? ((100 * row.completed) / row.requests).toFixed(1) +
+                          "%"
+                        : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="panel article-body">
         <h2>{tr("Collection quality")}</h2>
         <p className="subnote">
           {tr("All sources")} · {data.since} – {data.until} UTC
@@ -103,7 +159,7 @@ export default async function Analytics({
             <tbody>
               {data.sources.map((s) => (
                 <tr key={s.source}>
-                  <td>{sourceName[s.source]}</td>
+                  <td>{tr(sourceName[s.source])}</td>
                   <td>{s.completed}</td>
                   <td>{s.partial}</td>
                   <td>{s.failed}</td>

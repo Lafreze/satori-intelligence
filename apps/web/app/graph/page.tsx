@@ -35,6 +35,11 @@ export default async function GraphPage({
     ? { document_id: id }
     : { topic: params.topic, source, days, period, page };
   const graph = await read<Graph>(queryPath("insights/graph", scope));
+  const bibliography = !id
+    ? await read<{ document_id: number; title: string; references: number }[]>(
+        "insights/bibliography",
+      )
+    : [];
   return (
     <>
       <div className="eyebrow">
@@ -86,6 +91,22 @@ export default async function GraphPage({
         source={source}
         page={id ? 1 : Number(page)}
       />
+      {bibliography.length > 0 && (
+        <section className="panel article-body">
+          <h2>{t("Explore paper citations")}</h2>
+          {bibliography.map((b) => (
+            <p key={b.document_id}>
+              <Link
+                className="text-link"
+                href={"/graph?document_id=" + b.document_id}
+              >
+                {b.title} ↗
+              </Link>{" "}
+              · {b.references} {t("References")}
+            </p>
+          ))}
+        </section>
+      )}
     </>
   );
 }

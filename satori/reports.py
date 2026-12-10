@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from satori import db
 from satori.embeddings import encoder
-from satori.ingestion import CONNECTORS
+from satori.ingestion import CONNECTORS, normalize
 from satori.retrieval import Hit
 
 PROMPT_VERSION = "evidence-brief-v3"
@@ -103,6 +103,7 @@ def archived_matches(engine: sa.Engine, evidence: list[Evidence]) -> bool:
             sa.select(
                 db.runs.c.id,
                 db.runs.c.source,
+                db.runs.c.request_url,
                 db.raw_objects.c.sha256,
                 db.raw_objects.c.body,
             )
@@ -118,7 +119,7 @@ def archived_matches(engine: sa.Engine, evidence: list[Evidence]) -> bool:
         connector = CONNECTORS[row.source]
         for entry in connector.entries(row.body):
             try:
-                doc = connector.normalize(entry)
+                doc = normalize(row.source, row.request_url, entry)
             except ValueError:
                 continue
             for passage in by_run[row.id]:
