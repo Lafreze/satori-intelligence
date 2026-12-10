@@ -322,3 +322,12 @@ def archive(conn, body):
         insert(raw_objects).values(sha256=digest, body=body).on_conflict_do_nothing()
     )
     return digest
+
+
+sota_sources = sa.Table(
+    "sota_sources",
+    metadata,
+    sa.Column("name", sa.Text, primary_key=True),
+    sa.Column("payload", JSONB, nullable=False),
+    sa.Column("checked_at", timestamp, nullable=False),
+)

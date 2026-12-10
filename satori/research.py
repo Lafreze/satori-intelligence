@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
+from satori.claim_checks import ComparisonScope, audit_comparison, finding_verdict
 from satori.embeddings import MODEL, index_batch
 from satori.reports import (
     PROMPT_VERSION,
@@ -36,6 +37,8 @@ class ResearchRequest(Scope):
     question: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)
     ]
+    comparison: ComparisonScope | None = None
+    include_context: bool = False
     max_sources: int = Field(default=5, ge=1, le=8)
     synthesis: bool = False
     max_output_tokens: int = Field(default=700, ge=128, le=1600)
@@ -54,6 +57,8 @@ class Report(BaseModel):
     indexed: int
     evidence: list[Evidence]
     findings: list[Finding] = Field(default_factory=list)
+    comparison: dict | None = None
+    finding_checks: list[dict] = Field(default_factory=list)
     limitations: list[str]
 
 
@@ -80,6 +85,10 @@ class Interrupted(Exception):
 
 def create(engine: sa.Engine, request: ResearchRequest) -> Project:
     settings = request.model_dump(mode="json", exclude={"question", "request_key"})
+    if settings.get("comparison") is None:
+        settings.pop("comparison", None)
+    if not settings.get("include_context"):
+        settings.pop("include_context", None)
     settings["model"] = configured_model() if request.synthesis else None
     if request.synthesis and not settings["model"]:
         raise ValueError(
@@ -160,6 +169,29 @@ def run_project(engine: sa.Engine, project: Project) -> None:
     def step(status: str, message: str, report: Report | None = None) -> None:
         transition(engine, project.id, status, message, report)
 
+    if request.comparison and not request.include_context and not request.synthesis:
+        step("Planning", "Prepare the selected paper revisions.")
+        step("Retrieving", "Read versioned experimental tables.")
+        step("Analyzing", "Pair dataset rows and identify baselines.")
+        step(
+            "Verifying", "Check reported values, baselines and experimental conditions."
+        )
+        audit = audit_comparison(request.comparison)
+        report = Report(
+            question=request.question,
+            eligible=0,
+            indexed=0,
+            evidence=[],
+            limitations=[],
+            comparison=audit,
+            method="Experimental evidence audit",
+        )
+        step(
+            "Completed" if audit["rows"] else "NeedsReview",
+            "Experimental evidence audit saved.",
+            report,
+        )
+        return
     if request.synthesis and project.status in ("Analyzing", "Verifying"):
         step(
             "NeedsReview",
@@ -181,6 +213,7 @@ def run_project(engine: sa.Engine, project: Project) -> None:
         eligible=result.eligible,
         indexed=result.indexed,
         evidence=evidence,
+        comparison=audit_comparison(request.comparison) if request.comparison else None,
         limitations=[
             "Coverage is limited to indexed metadata. Source-reported results have not been independently reproduced."
         ],
@@ -250,6 +283,9 @@ def run_project(engine: sa.Engine, project: Project) -> None:
             or passage.raw_sha256 != hit.checksum
         ):
             raise ValueError("Source revision verification failed")
+    report.finding_checks = [
+        finding_verdict(f, report.evidence, report.comparison) for f in report.findings
+    ]
     step(final_status, message, report)
 
 

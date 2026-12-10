@@ -13,6 +13,19 @@ export type Ranking = {
   }[];
 };
 export type Settings = {
+  include_context?: boolean;
+  comparison?: {
+    left: string;
+    right: string;
+    lt: string;
+    rt: string;
+    lm: string;
+    rm: string;
+    lb: string;
+    rb: string;
+    full: boolean;
+    assertion?: Record<string, string>;
+  };
   source: Source | null;
   topic: string;
   since: string | null;
@@ -39,6 +52,13 @@ export type ResearchEvent = {
   created_at: string;
 };
 export type Report = {
+  comparison?: import("@/components/experiment-evidence").Comparison;
+  finding_checks?: {
+    status: string;
+    reason: string;
+    sources?: string[];
+    details: string[];
+  }[];
   method: string;
   model: string | null;
   encoder: string;
@@ -52,6 +72,7 @@ export type Report = {
     number: number;
     title: string;
     document_id: number;
+    external_id: string;
     source: Source;
     url: string;
     version: number;
@@ -73,3 +94,9 @@ export const terminal = (state: string) =>
     "BudgetExceeded",
     "Cancelled",
   ].includes(state);
+
+export function evidenceUrl(e: Report["evidence"][number]) {
+  return e.source === "arxiv" && e.version > 0
+    ? "https://arxiv.org/abs/" + e.external_id + "v" + e.version
+    : e.url;
+}

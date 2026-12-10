@@ -5,7 +5,7 @@ import json
 import re
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 from threading import BoundedSemaphore, Lock
 from time import monotonic
@@ -286,11 +286,16 @@ class SourceError(ValueError):
     pass
 
 
+@cache
+def bundled_samples():
+    return json.loads(SAMPLES.read_text())
+
+
 @lru_cache(maxsize=24)
 def load(version, full=False):
     if not VERSION.fullmatch(version):
         raise SourceError("invalid")
-    samples = json.loads(SAMPLES.read_text())
+    samples = bundled_samples()
     if version in samples and not full:
         return samples[version]
     if not slots.acquire(blocking=False):
@@ -365,21 +370,29 @@ def choose(paper, anchor, method, reference):
         }
         reference = next(iter(reported)) if len(reported) == 1 else ""
     reference = reference if reference in methods and reference != method else ""
+
+    def comparison_key(m):
+        return (
+            m["dataset"],
+            m["metric"],
+            m["unit"],
+            tuple(sorted(m["conditions"].items())),
+        )
+
+    references = {}
+    if reference:
+        for candidate in ms:
+            if candidate["method"] == reference:
+                references.setdefault(comparison_key(candidate), []).append(candidate)
     records = []
     for m in ms:
         if m["method"] != method:
             continue
-        candidates = [
-            b
-            for b in ms
-            if reference
-            and b["method"] == reference
-            and b["dataset"] == m["dataset"]
-            and b["metric"] == m["metric"]
-            and b["unit"] == m["unit"]
-            and b["conditions"] == m["conditions"]
-            and (not m.get("paired_reference") or m["paired_reference"] == reference)
-        ]
+        candidates = (
+            references.get(comparison_key(m), [])
+            if m.get("paired_reference") in (None, "", reference)
+            else []
+        )
         same_row = [b for b in candidates if b["row"] == m["row"]]
         pool = same_row or candidates
         records.append(dict(m, baseline=pool[0] if len(pool) == 1 else None))

@@ -793,5 +793,166 @@
   "Load all supported tables": [
     "从原文读取所有支持的表格",
     "原文から対応する表をすべて読み込む"
+  ],
+  "Benchmark leaders": ["基准排行榜", "ベンチマークランキング"],
+  "Top five entries and ties from each official benchmark, grouped by evaluation protocol. Dates refer to the source revision.": [
+    "按评测设置展示各官方榜单的前五个条目，含并列。日期为榜单源文件的修订日期。",
+    "各公式ランキングの上位5件と同点の結果を評価条件別に表示します。日付は出典ファイルの更新日です。"
+  ],
+  "Research field": ["研究领域", "研究分野"],
+  "All fields": ["全部领域", "すべての分野"],
+  "Ranked entries": ["上榜条目数", "掲載件数"],
+  "Official leaderboard": ["官方榜单", "公式ランキング"],
+  "Source snapshot": ["来源快照", "出典のスナップショット"],
+  "Source revision": ["来源版本", "出典の改訂日"],
+  "Multimodal understanding": ["多模态理解", "マルチモーダル理解"],
+  "Code generation": ["代码生成", "コード生成"],
+  "Visual mathematics": ["视觉数学推理", "視覚数学推論"],
+  "Test · 5,141 examples · overall accuracy (%)": [
+    "测试集 · 5,141 个样本 · 总体准确率（%）",
+    "テストセット · 5,141例 · 全体正解率（%）"
+  ],
+  "Validation · overall accuracy (%)": [
+    "验证集 · 总体准确率（%）",
+    "検証セット · 全体正解率（%）"
+  ],
+  "Pro · overall accuracy (%)": [
+    "Pro 评测 · 总体准确率（%）",
+    "Pro 評価 · 全体正解率（%）"
+  ],
+  "Chat setting · greedy decoding · pass@1 (%)": [
+    "对话模式 · 贪心解码 · pass@1（%）",
+    "チャット形式 · 貪欲デコード · pass@1（%）"
+  ],
+  "Direct code completion · greedy decoding · pass@1 (%)": [
+    "直接补全代码 · 贪心解码 · pass@1（%）",
+    "コード補完 · 貪欲デコード · pass@1（%）"
+  ],
+  "Rank": ["排名", "順位"],
+  "Score": ["分数", "スコア"],
+  "Save to Research": ["保存至 Research 报告", "Research レポートに保存"],
+  "Report title": ["报告标题", "レポート名"],
+  "Sign in to save a verified report": [
+    "登录以保存核查报告",
+    "ログインして検証レポートを保存"
+  ],
+  "Check a specific claim (optional)": [
+    "核查指定结论（可选）",
+    "特定の主張を検証（任意）"
+  ],
+  "Source paper": ["来源论文", "出典論文"],
+  "Expected score": ["待核查分数", "検証するスコア"],
+  "Baseline score": ["基线分数", "ベースラインのスコア"],
+  "Experimental condition": ["实验条件", "実験条件"],
+  "Expected condition value": ["待核查条件值", "検証する条件値"],
+  "Create verified report": ["生成核查报告", "検証レポートを作成"],
+  "Choose a condition and enter its expected value.": [
+    "请选择一个实验条件并输入待核查值。",
+    "条件と検証する値を入力してください。"
+  ],
+  "Could not save the selected comparison.": [
+    "无法保存所选对比。",
+    "選択した比較を保存できませんでした。"
+  ],
+  "Experimental evidence audit": ["实验对比与证据核查", "実験比較と根拠の検証"],
+  "Saved selection": ["已保存的选择", "保存済みの選択"],
+  "The saved selection is unavailable in this revision.": [
+    "当前论文版本缺少已选表格、方法或基线。",
+    "この版では選択した表・手法・ベースラインを確認できません。"
+  ],
+  "Claim check": ["结论核查", "主張の検証"],
+  "Claimed": ["待核查值", "主張の値"],
+  "Reported": ["原文值", "原文の値"],
+  "Not documented": ["未记载", "記載なし"],
+  "No comparable source rows were recovered.": [
+    "未能提取可对照的原文数据行。",
+    "比較できる出典行を取得できませんでした。"
+  ],
+  "Different reported scores for the same method": [
+    "同一方法的报告数值不同",
+    "同じ手法の報告値に差異あり"
+  ],
+  "Conflict": ["存在冲突", "不一致"],
+  "source verification": ["原文核验", "原文検証"],
+  "The selected table has no unique matching result.": [
+    "所选表中没有唯一匹配的结果。",
+    "選択した表で結果を一意に特定できません。"
+  ],
+  "The cited sentence reports different numbers.": [
+    "引文中的数值与结论不符。",
+    "引用文の数値と主張が一致しません。"
+  ],
+  "The complete statement is present in the cited passage.": [
+    "引文中可找到该完整表述。",
+    "引用箇所に同じ文が記載されています。"
+  ],
+  "These numbers are absent from the cited passages.": [
+    "引文中未找到以下数值。",
+    "引用文に以下の数値が見当たりません。"
+  ],
+  "The cited text does not establish the complete statement automatically.": [
+    "自动核查无法从引文确认整条结论。",
+    "自動検証では引用から主張全体を確認できません。"
+  ],
+  "The pinned HTML could not be read.": [
+    "未能读取指定版本的 HTML 原文。",
+    "指定版の HTML 原文を取得できませんでした。"
+  ],
+  "The source cell could not be identified uniquely.": [
+    "未能唯一定位原文单元格。",
+    "出典セルを一意に特定できませんでした。"
+  ],
+  "Source fields differ from the saved selection.": [
+    "原文字段与保存的内容有差异。",
+    "原文と保存内容に差異があります。"
+  ],
+  "Matched the versioned source table.": [
+    "已与指定版本的原文表格核对。",
+    "指定版の原表と一致しました。"
+  ],
+  "Prepare the selected paper revisions.": [
+    "准备选定版本的论文。",
+    "選択した版の論文を準備しています。"
+  ],
+  "Read versioned experimental tables.": [
+    "读取指定版本的实验表格。",
+    "指定版の実験表を読み取っています。"
+  ],
+  "Pair dataset rows and identify baselines.": [
+    "匹配数据集行并识别基线。",
+    "データセットの行とベースラインを対応付けています。"
+  ],
+  "Check reported values, baselines and experimental conditions.": [
+    "核查报告值、基线与实验条件。",
+    "報告値・ベースライン・実験条件を検証しています。"
+  ],
+  "Experimental evidence audit saved.": [
+    "实验核查报告已保存。",
+    "実験検証レポートを保存しました。"
+  ],
+  "Baseline scores refer to the selected reference method in each paper. Comparability is assessed separately from individual scores.": [
+    "基线分数取自各论文中选定的参照方法。表中分别标记单项数值的原文依据，以及两侧实验能否直接比较。",
+    "ベースラインのスコアは各論文で選択した参照手法の値です。個々の数値の根拠と、実験間の比較可能性を別々に示します。"
+  ],
+  "Enter both versioned paper IDs.": [
+    "请输入两篇论文的带版本号 ID。",
+    "版番号付きの論文 ID を両方入力してください。"
+  ],
+  "Attach an experiment comparison": [
+    "附上论文实验对比表",
+    "論文の実験比較表を添付"
+  ],
+  "Dataset comparisons": ["数据集对比", "データセット比較"],
+  "Reported scores disagree with this claim.": [
+    "原文分数与结论存在冲突。",
+    "原文のスコアと主張が一致しません。"
+  ],
+  "The reported field differs from the claim.": [
+    "原文记录的值与待核查值不同。",
+    "原文に記載された値と主張が異なります。"
+  ],
+  "The original table does not establish this field.": [
+    "无法从原表确认这一项。",
+    "原表からこの項目を確認できません。"
   ]
 }

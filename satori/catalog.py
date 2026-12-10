@@ -10,7 +10,7 @@ import httpx
 import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import insert
 
-from satori import db, repo_signals
+from satori import db, leaderboards, repo_signals
 from satori.db import archive
 
 OPENALEX = "https://api.openalex.org/works"
@@ -168,6 +168,7 @@ def refresh(engine):
     ) as client:
         from satori.artifact_collector import refresh as refresh_artifacts
 
+        leaderboards.refresh(engine, client)
         repo_signals.observe(engine, client, archive)
         for name in MODELS:
             try:

@@ -1,3 +1,4 @@
+import { ExperimentAudit } from "@/components/experiment-audit";
 import { getUI } from "@/lib/ui";
 import { requireOwner } from "@/lib/access";
 import Link from "next/link";
@@ -5,6 +6,7 @@ import { notFound } from "next/navigation";
 import { read, sourceName } from "@/lib/api";
 import {
   terminal,
+  evidenceUrl,
   type Project,
   type Report,
   type ResearchEvent,
@@ -36,6 +38,17 @@ export default async function Detail({
       )
     : [];
   const scope = project.settings;
+  const rerun =
+    scope.comparison && !scope.include_context
+      ? "/research/compare?from=" +
+        id +
+        "&" +
+        new URLSearchParams(
+          Object.entries(scope.comparison)
+            .filter(([k, v]) => k !== "assertion" && v !== null)
+            .map(([k, v]) => [k, k === "full" ? (v ? "1" : "0") : String(v)]),
+        )
+      : "/research?from=" + id;
   return (
     <article className="detail">
       <Link className="text-link" href="/research">
@@ -48,14 +61,20 @@ export default async function Detail({
       <div className="topic-list">
         <span className="tag">{tr(project.status)}</span>
         <span className="subnote">
-          {scope.source ? tr(sourceName[scope.source]) : tr("All sources")}{" "}
-          {tr("· up to")} {scope.max_sources} {tr("sources")}
-          {scope.since && " " + tr("· from") + " " + scope.since}
-          {scope.until && " " + tr("· through") + " " + scope.until}
+          {scope.comparison ? (
+            scope.comparison.left + " / " + scope.comparison.right
+          ) : (
+            <>
+              {scope.source ? tr(sourceName[scope.source]) : tr("All sources")}{" "}
+              {tr("· up to")} {scope.max_sources} {tr("sources")}
+              {scope.since && " " + tr("· from") + " " + scope.since}
+              {scope.until && " " + tr("· through") + " " + scope.until}
+            </>
+          )}
         </span>
       </div>
       {terminal(project.status) ? (
-        <Link className="text-link" href={"/research?from=" + id}>
+        <Link className="text-link" href={rerun}>
           {tr("Run again with these settings →")}{" "}
         </Link>
       ) : (
@@ -67,11 +86,27 @@ export default async function Detail({
         <>
           <section className="panel article-body">
             <h2>{tr("Research report")}</h2>
-            <p className="subnote">
-              {tr(report.method)} · {report.evidence.length}{" "}
-              {tr("sources · semantic coverage")} {report.indexed}/
-              {report.eligible}
-            </p>
+            {(!report.comparison || scope.include_context) && (
+              <p className="subnote">
+                {tr(report.method)} · {report.evidence.length}{" "}
+                {tr("sources · semantic coverage")} {report.indexed}/
+                {report.eligible}
+              </p>
+            )}
+            {report.comparison && (
+              <p>
+                {tr("Dataset comparisons")} · {report.comparison.rows.length}　
+                {["Supported", "Conflict", "Insufficient evidence"].map((v) => (
+                  <span key={v} className="tag">
+                    {tr(v)} ·{" "}
+                    {
+                      report.comparison!.rows.filter((r) => r.verdict === v)
+                        .length
+                    }
+                  </span>
+                ))}
+              </p>
+            )}
             {report.model && (
               <p className="subnote">
                 {report.model} · {report.prompt_version}
@@ -92,6 +127,29 @@ export default async function Detail({
                     </a>
                   ))}
                 </p>
+                {report.finding_checks?.[i] && (
+                  <div className="subnote">
+                    <strong>{tr(report.finding_checks[i].status)}</strong> ·{" "}
+                    {tr(report.finding_checks[i].reason)}{" "}
+                    {report.finding_checks[i].details.join(" / ")}{" "}
+                    {report.finding_checks[i].sources?.map((u) => (
+                      <a className="text-link" key={u} href={u}>
+                        {tr("Source table")} ↗{" "}
+                      </a>
+                    ))}
+                    {report.evidence
+                      .filter((e) => f.citations.includes(e.number))
+                      .map((e) => (
+                        <a
+                          className="text-link"
+                          key={e.number}
+                          href={evidenceUrl(e)}
+                        >
+                          [{e.number}] ↗{" "}
+                        </a>
+                      ))}
+                  </div>
+                )}
                 <details className="lab-case">
                   <summary>
                     {tr("Evidence review")} ·{" "}
@@ -148,6 +206,9 @@ export default async function Detail({
               </p>
             ))}
           </section>
+          {report.comparison && (
+            <ExperimentAudit data={report.comparison} t={tr} />
+          )}
           {report.evidence.map((e) => (
             <section
               className="panel article-body evidence"
@@ -164,7 +225,7 @@ export default async function Detail({
               <blockquote>{e.quote}</blockquote>
               <a
                 className="text-link"
-                href={e.url}
+                href={evidenceUrl(e)}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -196,7 +257,7 @@ export default async function Detail({
           ))}
         </>
       )}
-      <Progress id={project.id} initial={events} status={tr(project.status)} />
+      <Progress id={project.id} initial={events} status={project.status} />
     </article>
   );
 }

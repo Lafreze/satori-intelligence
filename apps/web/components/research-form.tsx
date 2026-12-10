@@ -74,6 +74,35 @@ export function ResearchForm({
           />
         </label>
       </div>
+      <details open={previous?.settings.include_context || undefined}>
+        <summary>{tr("Attach an experiment comparison")}</summary>
+        <div className="research-options">
+          {[
+            [
+              "paper_a",
+              "Paper A",
+              "2405.04434v1",
+              previous?.settings.comparison?.left,
+            ],
+            [
+              "paper_b",
+              "Paper B",
+              "2412.19437v1",
+              previous?.settings.comparison?.right,
+            ],
+          ].map(([name, label, example, current]) => (
+            <label key={name}>
+              {tr(label!)} · arXiv
+              <input
+                name={name}
+                maxLength={60}
+                placeholder={example}
+                defaultValue={current}
+              />
+            </label>
+          ))}
+        </div>
+      </details>
       {model && (
         <div className="research-options">
           <label>

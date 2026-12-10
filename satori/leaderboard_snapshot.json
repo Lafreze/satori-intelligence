@@ -1,0 +1,268 @@
+{
+  "MMMU": {
+    "source": "MMMU",
+    "revision": "78790aa8543a76a02a704ffb3113c4924eda7bdf",
+    "date": "2026-11-13T07:37:56Z",
+    "url": "https://mmmu-benchmark.github.io/",
+    "snapshot": "https://github.com/MMMU-Benchmark/MMMU-Benchmark.github.io/blob/78790aa8543a76a02a704ffb3113c4924eda7bdf/leaderboard_data.json",
+    "sha256": "7aa5eae5087276176704f47cce91fe1738b3065204507c96447133a6374a86cc",
+    "boards": [
+      {
+        "name": "MMMU",
+        "field": "Multimodal understanding",
+        "protocol": "Validation · overall accuracy (%)",
+        "count": 189,
+        "entries": [
+          {
+            "model": "GPT-5.1",
+            "score": 85.4,
+            "link": "https://openai.com/index/gpt-5-1-for-developers/"
+          },
+          {
+            "model": "DreamPRM-1.5 (GPT-5-mini w/ thinking)",
+            "score": 84.6,
+            "link": "https://github.com/coder-qicao/DreamPRM-1.5"
+          },
+          {
+            "model": "GPT-5 w/ thinking",
+            "score": 84.2,
+            "link": "https://openai.com/gpt-5/"
+          },
+          {
+            "model": "Gemini 2.5 Pro Deep-Think",
+            "score": 84.0,
+            "link": "https://deepmind.google/technologies/gemini/pro/"
+          },
+          {
+            "model": "o3",
+            "score": 82.9,
+            "link": "https://openai.com/index/introducing-o3-and-o4-mini/"
+          }
+        ]
+      },
+      {
+        "name": "MMMU-Pro",
+        "field": "Multimodal understanding",
+        "protocol": "Pro · overall accuracy (%)",
+        "count": 69,
+        "entries": [
+          {
+            "model": "Chance Vision 1.5",
+            "score": 86.9,
+            "link": "https://www.chance.vision/"
+          },
+          {
+            "model": "GPT-5.4 Thinking w/ tools",
+            "score": 82.1,
+            "link": "https://openai.com/index/introducing-gpt-5-4/"
+          },
+          {
+            "model": "GPT-5.4 Thinking w/o tools",
+            "score": 81.2,
+            "link": "https://openai.com/index/introducing-gpt-5-4/"
+          },
+          {
+            "model": "Gemini 3.0 Pro",
+            "score": 81.0,
+            "link": "https://blog.google/products/gemini/gemini-3/#gemini-3"
+          },
+          {
+            "model": "Gemini 3.1 Pro Thinking (High)",
+            "score": 80.5,
+            "link": "https://deepmind.google/models/gemini/pro/"
+          }
+        ]
+      }
+    ]
+  },
+  "MathVista": {
+    "source": "MathVista",
+    "revision": "ed5358b567a067f8a2028f221fd81ffd1c306f81",
+    "date": "2025-04-27T18:28:12Z",
+    "url": "https://mathvista.github.io/",
+    "snapshot": "https://github.com/mathvista/mathvista.github.io/blob/ed5358b567a067f8a2028f221fd81ffd1c306f81/index.html",
+    "sha256": "ae92439181366330a5364821cfff665f8eac869cff527fc22c324842320650a0",
+    "boards": [
+      {
+        "name": "MathVista",
+        "field": "Visual mathematics",
+        "protocol": "Test · 5,141 examples · overall accuracy (%)",
+        "count": 9,
+        "entries": [
+          {
+            "model": "InternVL2-Pro",
+            "score": 65.84,
+            "link": "https://github.com/OpenGVLab/InternVL"
+          },
+          {
+            "model": "InternVL2-8B-MPO",
+            "score": 65.65,
+            "link": "https://internvl.github.io/blog/2024-11-14-InternVL-2.0-MPO/"
+          },
+          {
+            "model": "InternLM-XComposer2-VL-7B",
+            "score": 57.93,
+            "link": "https://github.com/InternLM/InternLM-XComposer"
+          },
+          {
+            "model": "Qwen-VL-Plus",
+            "score": 44.33,
+            "link": "https://github.com/QwenLM/Qwen-VL"
+          },
+          {
+            "model": "SPHINX-MoE",
+            "score": 42.68,
+            "link": "https://github.com/Alpha-VLLM/LLaMA2-Accessory/tree/main/SPHINX"
+          }
+        ]
+      }
+    ]
+  },
+  "EvalPlus": {
+    "source": "EvalPlus",
+    "revision": "4ebfa0d4b62edb942232c723b9d1641fe1d24780",
+    "date": "2024-12-26T17:02:22Z",
+    "url": "https://evalplus.github.io/leaderboard.html",
+    "snapshot": "https://github.com/evalplus/evalplus.github.io/blob/4ebfa0d4b62edb942232c723b9d1641fe1d24780/results.json",
+    "sha256": "e6837dc3b94f32cb1da0ced012e52edc4a722007b684df5b63da029bbd3b46d2",
+    "boards": [
+      {
+        "name": "HumanEval+",
+        "field": "Code generation",
+        "protocol": "Chat setting · greedy decoding · pass@1 (%)",
+        "count": 80,
+        "entries": [
+          {
+            "model": "O1 Mini (Sept 2024)",
+            "score": 89.0,
+            "link": "https://platform.openai.com/docs/models/"
+          },
+          {
+            "model": "O1 Preview (Sept 2024)",
+            "score": 89.0,
+            "link": "https://platform.openai.com/docs/models/"
+          },
+          {
+            "model": "GPT 4o (Aug 2024)",
+            "score": 87.2,
+            "link": "https://platform.openai.com/docs/models/"
+          },
+          {
+            "model": "Qwen2.5-Coder-32B-Instruct",
+            "score": 87.2,
+            "link": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct"
+          },
+          {
+            "model": "DeepSeek-V3 (Nov 2024)",
+            "score": 86.6,
+            "link": "https://huggingface.co/deepseek-ai/DeepSeek-V3"
+          },
+          {
+            "model": "GPT-4-Turbo (April 2024)",
+            "score": 86.6,
+            "link": "https://openai.com/blog/new-models-and-developer-products-announced-at-devday"
+          }
+        ]
+      },
+      {
+        "name": "HumanEval+",
+        "field": "Code generation",
+        "protocol": "Direct code completion · greedy decoding · pass@1 (%)",
+        "count": 45,
+        "entries": [
+          {
+            "model": "Phind-CodeLlama-34B-v2",
+            "score": 67.1,
+            "link": "https://huggingface.co/Phind/Phind-CodeLlama-34B-v2"
+          },
+          {
+            "model": "CodeLlama-70B",
+            "score": 50.6,
+            "link": "https://huggingface.co/codellama/CodeLlama-70b-Python-hf"
+          },
+          {
+            "model": "CodeQwen1.5-7B",
+            "score": 45.7,
+            "link": "https://huggingface.co/Qwen/CodeQwen1.5-7B"
+          },
+          {
+            "model": "phi-2-2.7B",
+            "score": 45.1,
+            "link": "https://huggingface.co/microsoft/phi-2"
+          },
+          {
+            "model": "DeepSeek-Coder-33B-base",
+            "score": 44.5,
+            "link": "https://huggingface.co/deepseek-ai/deepseek-coder-33b-base"
+          }
+        ]
+      },
+      {
+        "name": "MBPP+",
+        "field": "Code generation",
+        "protocol": "Chat setting · greedy decoding · pass@1 (%)",
+        "count": 67,
+        "entries": [
+          {
+            "model": "O1 Preview (Sept 2024)",
+            "score": 80.2,
+            "link": "https://platform.openai.com/docs/models/"
+          },
+          {
+            "model": "O1 Mini (Sept 2024)",
+            "score": 78.8,
+            "link": "https://platform.openai.com/docs/models/"
+          },
+          {
+            "model": "Qwen2.5-Coder-32B-Instruct",
+            "score": 77.0,
+            "link": "https://huggingface.co/Qwen/Qwen2.5-Coder-32B-Instruct"
+          },
+          {
+            "model": "DeepSeek-Coder-V2-Instruct",
+            "score": 75.1,
+            "link": "https://huggingface.co/deepseek-ai/DeepSeek-Coder-V2-Instruct"
+          },
+          {
+            "model": "Gemini 1.5 Pro 002",
+            "score": 74.6,
+            "link": "https://ai.google.dev/"
+          }
+        ]
+      },
+      {
+        "name": "MBPP+",
+        "field": "Code generation",
+        "protocol": "Direct code completion · greedy decoding · pass@1 (%)",
+        "count": 22,
+        "entries": [
+          {
+            "model": "CodeQwen1.5-7B",
+            "score": 60.8,
+            "link": "https://huggingface.co/Qwen/CodeQwen1.5-7B"
+          },
+          {
+            "model": "DeepSeek-Coder-6.7B-base",
+            "score": 58.7,
+            "link": "https://huggingface.co/deepseek-ai/deepseek-coder-6.7b-base"
+          },
+          {
+            "model": "CodeLlama-34B",
+            "score": 56.3,
+            "link": "https://about.fb.com/news/2023/08/code-llama-ai-for-coding/amp/"
+          },
+          {
+            "model": "phi-2-2.7B",
+            "score": 54.2,
+            "link": "https://huggingface.co/microsoft/phi-2"
+          },
+          {
+            "model": "CodeLlama-13B",
+            "score": 52.6,
+            "link": "https://about.fb.com/news/2023/08/code-llama-ai-for-coding/amp/"
+          }
+        ]
+      }
+    ]
+  }
+}

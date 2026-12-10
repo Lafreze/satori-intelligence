@@ -1,3 +1,13 @@
+import {
+  Evidence,
+  Assessment,
+  type Side,
+  type Comparison,
+} from "@/components/experiment-evidence";
+import { isOwner } from "@/lib/access";
+import { AuditForm } from "@/components/experiment-audit-form";
+import type { Project } from "@/lib/research";
+import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { getUI } from "@/lib/ui";
 import { read, type Feed } from "@/lib/api";
@@ -6,58 +16,6 @@ const examples = ["2405.04434v1", "2412.19437v1"];
 const path = "/research/compare";
 type T = (s: string) => string;
 type Options = Record<string, string | undefined>;
-type Measurement = {
-  dataset: string;
-  method: string;
-  metric: string;
-  unit: string;
-  value: string;
-  anchor: string;
-  row: number;
-  col: number;
-  label: string;
-  conditions: Record<string, string>;
-  condition_anchors?: Record<string, string>;
-  baseline?: Measurement | null;
-};
-type Side = {
-  paper: {
-    title?: string;
-    version?: string;
-    url?: string;
-    sha256?: string;
-    error?: string;
-  };
-  options: { anchor: string; caption: string }[];
-  methods: string[];
-  selected: string;
-  method: string;
-  reference: string;
-};
-type Comparison = {
-  error?: string;
-  left: Side;
-  right: Side;
-  rows: {
-    dataset: string;
-    left: Measurement[];
-    right: Measurement[];
-    issues: [string, string][];
-  }[];
-};
-const names: Record<string, string> = {
-  metric: "Metric",
-  unit: "Score unit",
-  split: "Dataset split",
-  protocol: "Evaluation protocol",
-  shots: "Shots",
-  version: "Dataset version",
-  configuration: "Configuration",
-  seed: "Random seed",
-  hardware: "Hardware",
-  temperature: "Temperature",
-  samples: "Sample size",
-};
 const errors: Record<string, string> = {
   invalid: "Enter a versioned arXiv ID for each paper.",
   same: "Choose two distinct papers.",
@@ -117,115 +75,6 @@ function Fields({ side, id, t }: { side: Side; id: string; t: T }) {
     </fieldset>
   );
 }
-function Evidence({ m, side, t }: { m: Measurement; side: Side; t: T }) {
-  const source = (n: Measurement) =>
-    side.paper.url + "#" + encodeURIComponent(n.anchor);
-  return (
-    <div className="measurement">
-      <strong>
-        <a href={source(m)} target="_blank" rel="noreferrer">
-          {m.value}
-          {m.unit && !m.value.endsWith(m.unit) ? " " + m.unit : ""} ↗
-        </a>
-      </strong>{" "}
-      <span>{m.metric || t("Metric unspecified")}</span>
-      <div className="subnote">
-        {Object.entries(m.conditions).map(([k, v]) => (
-          <span key={k}>
-            {t(names[k] ?? k)} ·{" "}
-            <a
-              href={
-                side.paper.url +
-                "#" +
-                encodeURIComponent(m.condition_anchors?.[k] ?? side.selected)
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              {v}
-            </a>{" "}
-          </span>
-        ))}
-      </div>
-      {side.reference && (
-        <div>
-          {t("Comparison baseline")} · {side.reference}{" "}
-          {m.baseline ? (
-            <a href={source(m.baseline)} target="_blank" rel="noreferrer">
-              {m.baseline.value} ↗
-            </a>
-          ) : (
-            t("No unique matching value")
-          )}
-        </div>
-      )}
-      <details>
-        <summary>{t("Cell provenance")}</summary>
-        <p>
-          {m.label} · {m.method}
-        </p>
-        <a
-          className="text-link"
-          href={source(m)}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {side.selected} · {t("Row")} {m.row} · {t("Column")} {m.col} ↗
-        </a>
-        {m.baseline && (
-          <p>
-            <a
-              className="text-link"
-              href={source(m.baseline)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t("Comparison baseline")} · {t("Row")} {m.baseline.row} ·{" "}
-              {t("Column")} {m.baseline.col} ↗
-            </a>
-          </p>
-        )}
-      </details>
-    </div>
-  );
-}
-function Assessment({ issues, t }: { issues: [string, string][]; t: T }) {
-  if (!issues.length) return <strong>{t("Reported conditions match")}</strong>;
-  if (issues[0][0] === "unpaired")
-    return (
-      <span>{t("No matching dataset row in the other selected table.")}</span>
-    );
-  if (issues[0][0] === "ambiguous")
-    return (
-      <span>
-        {t(
-          "Multiple results for this dataset. The experiments cannot be paired uniquely.",
-        )}
-      </span>
-    );
-  return (
-    <>
-      <strong>{t("Direct comparison unverified")}</strong>
-      {["different", "missing"].map((code) => {
-        const fields = issues
-          .filter(([c]) => c === code)
-          .map(([, k]) => t(names[k] ?? k));
-        return (
-          fields.length > 0 && (
-            <div key={code}>
-              {t(
-                code === "different"
-                  ? "Different"
-                  : "Missing from one or both tables",
-              )}{" "}
-              · {fields.join(" / ")}
-            </div>
-          )
-        );
-      })}
-    </>
-  );
-}
 export async function generateMetadata() {
   return { title: (await getUI())("Paper experiment comparison") };
 }
@@ -251,6 +100,11 @@ export default async function Page({
     config.lb = "DeepSeek 67B";
   if (config.rb === undefined && right === examples[1])
     config.rb = "DeepSeek-V2 Base";
+  const owner = await isOwner();
+  const previous =
+    owner && typeof p.from === "string" && /^\d{1,10}$/.test(p.from)
+      ? await read<Project>("research/" + p.from)
+      : null;
   const term = input(p.find).trim();
   const [data, hits] = await Promise.all([
     read<Comparison>("experiments/compare?" + args(config), 20000),
@@ -386,6 +240,30 @@ export default async function Page({
               <button className="range">{t("Update comparison")}</button>
             </form>
           )}
+          {data.rows.length > 0 &&
+            (owner ? (
+              <AuditForm
+                requestKey={randomUUID()}
+                previous={previous?.settings.comparison?.assertion}
+                title={previous?.question}
+                selection={{
+                  left,
+                  right,
+                  lt: data.left.selected,
+                  rt: data.right.selected,
+                  lm: data.left.method,
+                  rm: data.right.method,
+                  lb: data.left.reference,
+                  rb: data.right.reference,
+                  full: config.full || "",
+                }}
+                datasets={Array.from(new Set(data.rows.map((r) => r.dataset)))}
+              />
+            ) : (
+              <Link className="text-link" href="/admin">
+                {t("Sign in to save a verified report")}
+              </Link>
+            ))}
           {data.rows.length > 0 && (
             <section className="panel article-body">
               <h2>{t("Reported experimental results")}</h2>

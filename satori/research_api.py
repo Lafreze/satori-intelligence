@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
+from satori.claim_checks import finding_verdict
 from satori.reports import configured_model
 from satori.research import (
     TERMINAL,
@@ -95,7 +96,12 @@ def report(project_id: int) -> Report:
     row = lookup(project_id)
     if row["report"] is None or row["status"] not in TERMINAL:
         raise HTTPException(409, "No finished report available")
-    return Report(**row["report"])
+    saved = Report(**row["report"])
+    if saved.findings and not saved.finding_checks:
+        saved.finding_checks = [
+            finding_verdict(f, saved.evidence, saved.comparison) for f in saved.findings
+        ]
+    return saved
 
 
 @router.post("/research/{project_id}/cancel")
