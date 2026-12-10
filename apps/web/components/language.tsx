@@ -1,6 +1,6 @@
 "use client";
 import { Languages, ChevronDown } from "lucide-react";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { languageNames, translator, type Locale } from "@/lib/locale";
 export const LanguageContext = createContext<Locale>("en");
 export function useUI() {
@@ -8,6 +8,8 @@ export function useUI() {
 }
 export function LanguageSwitch() {
   const locale = useContext(LanguageContext);
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   return (
     <label className="language-control">
       <Languages size={16} aria-hidden="true" />
@@ -16,6 +18,7 @@ export function LanguageSwitch() {
       <select
         className="language-switch"
         aria-label={translator(locale)("Interface language")}
+        disabled={!ready}
         value={locale}
         onChange={(e) => {
           document.cookie =

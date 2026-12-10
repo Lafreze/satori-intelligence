@@ -17,12 +17,16 @@ export async function GET(
   const w = await read<WatchDetail>(
     "watchtower/" + id + "?public_only=true&alerts_only=" + alerts,
   );
-  const base = new URL(
-    "/watchtower/" + id,
-    process.env.RAILWAY_PUBLIC_DOMAIN
-      ? "https://" + process.env.RAILWAY_PUBLIC_DOMAIN
-      : request.nextUrl,
-  );
+  const origin = new URL(request.nextUrl.origin);
+  const host = request.headers.get("host") ?? "";
+  if (process.env.RAILWAY_PUBLIC_DOMAIN) {
+    origin.protocol = "https:";
+    origin.host = process.env.RAILWAY_PUBLIC_DOMAIN;
+    origin.port = "";
+  } else if (/^(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/.test(host)) {
+    origin.host = host;
+  }
+  const base = new URL("/watchtower/" + id, origin);
   const items = w.reports
     .filter((r) => !alerts || r.alert)
     .map((r) => {
