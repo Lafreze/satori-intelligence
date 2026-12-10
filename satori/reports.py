@@ -35,6 +35,13 @@ class Citable(BaseModel):
     quote: str
 
 
+class TablePassage(Citable):
+    method: str = ""
+    dataset: str = ""
+    row: int | None = None
+    col: int | None = None
+
+
 class Evidence(Citable):
     external_id: str
     document_id: int

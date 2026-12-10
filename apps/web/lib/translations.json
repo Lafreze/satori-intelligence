@@ -962,5 +962,9 @@
   "Table evidence used in synthesis": [
     "提供给模型的表格证据",
     "モデルに提供した表の資料"
+  ],
+  "The cited cells name a different method. Method identity is unverified.": [
+    "引用的单元格使用了其他方法名，现有证据无法确认是否为同一方法。",
+    "引用したセルの手法名が異なるため、同じ手法であることを確認できません。"
   ]
 }

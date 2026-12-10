@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from satori import experiments
-from satori.reports import Citable
+from satori.reports import TablePassage
 
 Short = Annotated[str, Field(max_length=200)]
 Revision = Annotated[
@@ -263,11 +263,17 @@ def table_passages(comparison, question, offset):
     if not comparison:
         return []
     passages = []
-    rows = sorted(
-        comparison["rows"],
-        key=lambda r: r["dataset"].casefold() not in question.casefold(),
-    )
-    for row in rows:
+    rows = comparison["rows"]
+    focused = [
+        r
+        for r in rows
+        if re.search(
+            r"(?<![a-z0-9-])" + re.escape(r["dataset"]) + r"(?![a-z0-9-])",
+            question,
+            re.I,
+        )
+    ]
+    for row in focused or rows:
         for key in ("left", "right"):
             if len(row[key]) != 1:
                 continue
@@ -280,7 +286,7 @@ def table_passages(comparison, question, offset):
                 score += m["unit"]
             quote = f"{m['method']} scored {score} on {m['dataset']}."
             if m["metric"]:
-                quote += " Metric: " + m["metric"] + "."
+                quote += " Metric: " + m["metric"].rstrip(".") + "."
             if m["conditions"]:
                 quote += (
                     " Conditions: "
@@ -290,7 +296,11 @@ def table_passages(comparison, question, offset):
             if row["issues"] or row["discrepancies"]:
                 quote += " Direct comparability is unverified."
             passages.append(
-                Citable(
+                TablePassage(
+                    method=m["method"],
+                    dataset=m["dataset"],
+                    row=m["row"],
+                    col=m["col"],
                     number=offset + len(passages) + 1,
                     title=f"{side['paper']['version']} · {side['selected']}",
                     url=source_ref(side, m)["url"],
@@ -303,46 +313,49 @@ def table_passages(comparison, question, offset):
 
 
 def finding_verdict(finding, evidence, comparison, table_evidence=()):
-    passage = excerpts_verdict(finding, evidence)
+    passage = excerpts_verdict(finding, [*evidence, *table_evidence])
     if not comparison:
         return passage
+    cited = [e for e in table_evidence if e.number in finding.citations]
+    cited_urls = {e.url for e in cited}
+    if cited_urls:
+        passage["sources"] = sorted(cited_urls)
     claim = canonical(finding.text)
     match = next(
         (m for pattern in SCORE_STATEMENTS if (m := pattern.fullmatch(claim))), None
     )
-    cited_urls = {e.url for e in table_evidence if e.number in finding.citations}
     if not match:
-        if table_evidence:
-            table_check = excerpts_verdict(finding, table_evidence)
-            if table_check["status"] == "Conflict" or (
-                passage["status"] != "Conflict" and table_check["status"] == "Supported"
-            ):
-                return {
-                    **table_check,
-                    "reason": "Matched the versioned source table."
-                    if table_check["status"] == "Supported"
-                    else table_check["reason"],
-                    "sources": sorted(cited_urls),
-                }
         return passage
+    dataset = match["dataset"].strip().casefold()
+    method = match["method"].strip().casefold()
+    cited_dataset = [e for e in cited if e.dataset.casefold() == dataset and e.method]
+    if cited_dataset and not any(e.method.casefold() == method for e in cited_dataset):
+        return dict(
+            status="Insufficient evidence",
+            reason="The cited cells name a different method. Method identity is unverified.",
+            details=sorted({e.method for e in cited_dataset}),
+            sources=sorted({e.url for e in cited_dataset}),
+        )
     candidates = []
     for key in ("left", "right"):
         for row in comparison["rows"]:
-            if row["dataset"].casefold() != match["dataset"].strip().casefold():
+            if row["dataset"].casefold() != dataset:
                 continue
             for m in row[key]:
                 for cell in (m, m.get("baseline")):
-                    if (
-                        cell
-                        and cell["method"].casefold()
-                        == match["method"].strip().casefold()
-                    ):
+                    if cell and cell["method"].casefold() == method:
                         candidates.append((comparison[key], cell))
     if not candidates:
         return passage
-    sources = list(
-        dict.fromkeys(source_ref(side, cell)["url"] for side, cell in candidates)
-    )
+    # Distinguish cells even when arXiv assigns only a table-level HTML anchor.
+    cited_cells = {(e.url, e.row, e.col) for e in cited}
+    specific = [
+        (s, m)
+        for s, m in candidates
+        if (source_ref(s, m)["url"], m["row"], m["col"]) in cited_cells
+    ]
+    candidates = specific or candidates
+    sources = list(dict.fromkeys(source_ref(s, m)["url"] for s, m in candidates))
     trusted = [
         cell for _, cell in candidates if cell["verification"]["status"] == "Supported"
     ]
@@ -371,7 +384,7 @@ def finding_verdict(finding, evidence, comparison, table_evidence=()):
             sources=sources,
         )
     if len(candidates) == len(comparable) == 1 and (
-        sources[0] in cited_urls or passage["status"] == "Supported"
+        specific or passage["status"] == "Supported"
     ):
         return dict(
             status="Supported",

@@ -120,6 +120,17 @@ def test_model_score_claim_uses_attached_report_cells(monkeypatch):
             SimpleNamespace(text=text, citations=[2]), [], audit, passages
         )
 
+    assert len(passages) == 2
+    wrong_method = finding_verdict(
+        SimpleNamespace(text="DeepSeek-V2 Base scored 78.5 on MMLU.", citations=[1]),
+        [],
+        audit,
+        passages,
+    )
+    assert wrong_method["status"] == "Insufficient evidence" and wrong_method[
+        "details"
+    ] == ["DeepSeek-V2"]
+    assert wrong_method["sources"] == [passages[0].url]
     supported = check("DeepSeek-V3 Base scored 87.1 on MMLU.")
     assert supported["status"] == "Supported" and "#S4" in supported["sources"][0]
     assert check("DeepSeek-V3 Base 在 MMLU 上的得分为 99.9。")["status"] == "Conflict"

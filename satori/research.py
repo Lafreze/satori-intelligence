@@ -22,10 +22,10 @@ from satori.claim_checks import (
 from satori.embeddings import MODEL, index_batch
 from satori.reports import (
     PROMPT_VERSION,
-    Citable,
     Evidence,
     Finding,
     ModelOutputError,
+    TablePassage,
     TokenBudgetExceeded,
     archived_matches,
     configured_model,
@@ -62,7 +62,7 @@ class Report(BaseModel):
     eligible: int
     indexed: int
     evidence: list[Evidence]
-    table_evidence: list[Citable] = Field(default_factory=list)
+    table_evidence: list[TablePassage] = Field(default_factory=list)
     findings: list[Finding] = Field(default_factory=list)
     comparison: dict | None = None
     finding_checks: list[dict] = Field(default_factory=list)
