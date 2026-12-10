@@ -53,7 +53,7 @@ export type Feed = {
 
 import { isOwner } from "./access";
 import { notFound } from "next/navigation";
-export async function read<T>(path: string): Promise<T> {
+export async function read<T>(path: string, timeoutMs = 8000): Promise<T> {
   if (
     /^(?:documents(?:[/?]|$)|search\/ranked\?)/.test(path) &&
     !(await isOwner())
@@ -62,7 +62,7 @@ export async function read<T>(path: string): Promise<T> {
   const base = process.env.API_BASE_URL || "http://127.0.0.1:8000";
   const response = await fetch(base + "/api/v1/" + path, {
     cache: "no-store",
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (response.status === 404) notFound();
   if (!response.ok) throw new Error("Research index unavailable");

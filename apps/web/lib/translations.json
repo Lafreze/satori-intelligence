@@ -694,5 +694,104 @@
   "Observation date": ["观察日期", "観測日"],
   "Code availability": ["发现代码发布来源", "コード公開情報"],
   "Code release": ["代码版本发布", "コードのリリース"],
-  "Reported reproduction": ["来源报告的复现结果", "出典が報告した再現結果"]
+  "Reported reproduction": ["来源报告的复现结果", "出典が報告した再現結果"],
+  "Paper experiment comparison": ["论文实验对比", "論文の実験比較"],
+  "Paper A": ["论文 A", "論文 A"],
+  "Paper B": ["论文 B", "論文 B"],
+  "Compare papers": ["对比论文", "論文を比較"],
+  "Find an indexed paper by title": [
+    "按标题查找已收录的论文",
+    "タイトルで収録論文を検索"
+  ],
+  "Paper title": ["论文标题", "論文タイトル"],
+  "Use as A": ["选为论文 A", "論文 A に選択"],
+  "Use as B": ["选为论文 B", "論文 B に選択"],
+  "No matching papers.": ["没有找到匹配的论文。", "該当する論文はありません。"],
+  "Source table": ["原文表格", "原文の表"],
+  "Evaluated method": ["评测方法或模型", "評価対象の手法・モデル"],
+  "Comparison baseline": ["对照基线", "比較ベースライン"],
+  "No baseline selected": ["未选择基线", "ベースライン未選択"],
+  "Update comparison": ["更新对比表", "比較表を更新"],
+  "Reported experimental results": [
+    "论文报告的实验结果",
+    "論文が報告した実験結果"
+  ],
+  "Comparability": ["可比性", "比較可能性"],
+  "Metric": ["指标", "評価指標"],
+  "Score unit": ["分数单位", "スコアの単位"],
+  "Dataset split": ["测试集划分", "データ分割"],
+  "Evaluation protocol": ["评测规程", "評価手順"],
+  "Shots": ["示例数", "ショット数"],
+  "Dataset version": ["数据集版本", "データセットの版"],
+  "Configuration": ["实验配置", "実験設定"],
+  "Hardware": ["硬件", "ハードウェア"],
+  "Random seed": ["随机种子", "乱数シード"],
+  "Sample size": ["样本量", "標本数"],
+  "Temperature": ["采样温度", "サンプリング温度"],
+  "Reported conditions match": [
+    "表中披露的评测条件一致",
+    "表に記載された評価条件は一致"
+  ],
+  "No matching dataset row in the other selected table.": [
+    "另一张所选表中没有匹配的数据集行。",
+    "もう一方の表に対応するデータセットの行がありません。"
+  ],
+  "Multiple results for this dataset. The experiments cannot be paired uniquely.": [
+    "同一数据集有多项结果，无法唯一配对。",
+    "同じデータセットに複数の結果があり、一意に対応づけられません。"
+  ],
+  "Direct comparison unverified": [
+    "无法确认可直接比较",
+    "直接比較できるか未確認"
+  ],
+  "Different": ["存在差异", "相違点"],
+  "Missing from one or both tables": [
+    "一方或双方的表格未披露",
+    "少なくとも一方の表に記載なし"
+  ],
+  "Cell provenance": ["查看原始单元格", "出典セルを確認"],
+  "Row": ["行", "行"],
+  "Column": ["列", "列"],
+  "Metric unspecified": ["表中未明确指标", "表に指標の記載なし"],
+  "No unique matching value": [
+    "没有唯一匹配的基线数值",
+    "対応するベースライン値を特定できません"
+  ],
+  "Source fingerprint": ["原文校验值", "原文のチェックサム"],
+  "No supported numeric experiment table was found in this HTML version.": [
+    "此版本的 HTML 正文中没有识别到支持的数值实验表。",
+    "この HTML 版に対応形式の数値実験表が見つかりませんでした。"
+  ],
+  "Different baselines are selected. Gains over these baselines cannot be compared directly.": [
+    "两侧选择了不同基线，相对各自基线的提升不能直接比较。",
+    "選択したベースラインが異なるため、それぞれに対する改善幅は直接比較できません。"
+  ],
+  "Enter a versioned arXiv ID for each paper.": [
+    "请输入两篇论文带版本号的 arXiv 编号。",
+    "両方の論文に版番号付きの arXiv ID を入力してください。"
+  ],
+  "Choose two distinct papers.": [
+    "请选择两篇不同的论文。",
+    "異なる論文を二つ選んでください。"
+  ],
+  "The versioned HTML source could not be retrieved.": [
+    "暂时无法读取此版本的 HTML 原文。",
+    "指定した版の HTML 原文を取得できませんでした。"
+  ],
+  "The HTML source exceeds the extraction limit.": [
+    "该原文超过本次抽取的大小限制。",
+    "原文が抽出可能なサイズを超えています。"
+  ],
+  "Source requests are busy. Try again shortly.": [
+    "原文请求繁忙，请稍后重试。",
+    "原文の取得が混み合っています。しばらくしてから再試行してください。"
+  ],
+  "These example papers open with selected results from a pinned source table.": [
+    "示例论文默认展示指定版本原表中的部分结果。",
+    "サンプル論文は指定版の原表から抜粋した結果を表示します。"
+  ],
+  "Load all supported tables": [
+    "从原文读取所有支持的表格",
+    "原文から対応する表をすべて読み込む"
+  ]
 }

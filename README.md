@@ -57,9 +57,17 @@ In **Knowledge graph → Browse research artifacts**, search for a paper, reposi
 
 **Evaluation lab** presents a measured snapshot and individual failure cases for six known-item retrieval questions in English, Chinese and Japanese. To reproduce it against a populated local API, run `python benchmarks/multilingual.py --output apps/web/app/lab/retrieval.json`. Owners can independently review a finished report’s findings against the quoted evidence and export their saved collection with notes and tags from Knowledge.
 
+## Paper experiment comparison
+
+Open **Research → Paper experiment comparison**, or choose two papers from the paper index. The comparison is publicly readable. Paste two versioned arXiv IDs, search indexed titles, then choose the source tables, evaluated methods and optional reference baselines. Results and baseline values link to the original table cells, with row/column coordinates and a SHA-256 fingerprint of the HTML revision. The default pair includes an offline factual extract from the [DeepSeek-V2 table](https://arxiv.org/html/2405.04434v1#S3.T2) and [DeepSeek-V3 table](https://arxiv.org/html/2412.19437v1#S4.T3).
+
+Live extraction reads versioned arXiv HTML. It recognizes benchmark-by-method matrices, selected transposed benchmark tables and explicit dataset/metric/result columns. Missing HTML, unsupported layouts and missing values are surfaced. Split, metric, unit, protocol, dataset version and other reported conditions govern comparability. Unknowns and ambiguous pairings keep their explanations alongside the original scores. PDF-only and image-based tables require manual inspection.
+
 ## Watchtower and public access
 
 Open **Watchtower** to read published topics and their report history. Public topics offer RSS feeds for all reports and threshold alerts; private topics have no public feed. The owner can create a private topic, choose sources, keywords, optional semantic similarity, daily or weekly Japan time, report language, template, change-count alert and maximum records per report. The first run checks records observed in the last seven days. Later reports distinguish previously unseen documents from new revisions. Excess matches remain eligible for later runs. Each entry links to its original and includes the archived receipt checksum. A change alert appears in the report when its threshold is reached. After a paper enters a topic, subsequent reports can include newly observed code availability, published GitHub releases and explicitly reported reproduction outcomes referring to that paper. Release entries preserve both the paper-to-code evidence and the published tag. Reproduction entries quote the reporting source, including unsuccessful attempts. Previous reports keep their original evidence when a source changes. Paused topics retain their history. Reporting uses stored source metadata and has zero generative-model token cost.
+
+Set `PUBLIC_SITE_URL` on the web service to use a verified custom origin for public RSS links.
 
 Visitors can browse discovery, search, analytics and explicitly published watches. Existing research jobs, notes and raw ingestion logs require an owner session. Publishing a topic makes its entire report history visible. Removing publication makes the topic private again. The interface supports English, Simplified Chinese and Japanese, initially follows the browser language and remembers a manual selection. Source titles and quotations retain the publisher's language.
 

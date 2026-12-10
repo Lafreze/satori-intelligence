@@ -1424,3 +1424,15 @@ dd,
 .artifact-proof dd {margin:0;overflow-wrap:anywhere;}
 .artifact-proof dt {color:var(--muted);}
 .artifact-panel .filters input[type=search] {padding:7px 10px;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text);}
+
+.experiment-head {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.experiment-head fieldset {min-width:0;border:1px solid var(--line);padding:1rem}
+.experiment-head label {display:grid;gap:.35rem;margin:.6rem 0}
+.experiment-head select {width:100%;min-width:0}
+.experiment-pair label {flex:1;min-width:0}
+.experiment-scroll {overflow-x:auto}
+.experiment-results {border-collapse:collapse;width:100%;min-width:680px}
+.experiment-results th,.experiment-results td {padding:.8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.experiment-results a {text-decoration:underline;text-underline-offset:3px}
+.measurement details {font-size:.85em}
+@media(max-width:700px){.experiment-head {grid-template-columns:1fr}.experiment-pair {display:grid}}

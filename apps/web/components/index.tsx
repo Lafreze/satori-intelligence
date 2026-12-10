@@ -110,6 +110,11 @@ export async function Index({
       </div>
       <div className="heading">
         <h1>{tr(title)}</h1>
+        {view === "papers" && (
+          <Link className="text-link" href="/research/compare">
+            {tr("Paper experiment comparison")} →
+          </Link>
+        )}
         {view === "knowledge" && (
           <a className="text-link" href="/knowledge/export" download>
             {tr("Export notes and tags")} ↓

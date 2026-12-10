@@ -35,6 +35,11 @@ export default async function Research({
       <div className="heading">
         <h1>{tr("Research projects")}</h1>
       </div>
+      <p>
+        <Link className="text-link" href="/research/compare">
+          {tr("Paper experiment comparison")} →
+        </Link>
+      </p>
       <ResearchForm
         requestKey={randomUUID()}
         model={config.synthesis_model}

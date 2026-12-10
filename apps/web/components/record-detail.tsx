@@ -90,7 +90,21 @@ export async function RecordDetail({
           <p>{paper.abstract}</p>
         </section>
       )}
-      {paper.source === "arxiv" && <PaperEvidence abstract={paper.abstract} />}
+      {paper.source === "arxiv" && (
+        <>
+          <Link
+            prefetch={false}
+            className="text-link"
+            href={
+              "/research/compare?left=" +
+              encodeURIComponent(paper.external_id + "v" + paper.version)
+            }
+          >
+            {tr("Paper experiment comparison")} →
+          </Link>
+          <PaperEvidence abstract={paper.abstract} />
+        </>
+      )}
       {paper.source === "github" && (
         <section className="panel article-body">
           <h2>{tr("Repository observations")}</h2>
