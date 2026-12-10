@@ -104,7 +104,7 @@ export async function ArtifactNode({
       <h2>{node.label}</h2>
       <div className="evidence-links">
         <a href={node.url} rel="noreferrer" target="_blank">
-          {t("Original source")} ↗
+          {t("Open artifact")} ↗
         </a>
         {node.document_id && (
           <Link href={"/documents/" + node.document_id}>

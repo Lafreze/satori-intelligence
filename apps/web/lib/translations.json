@@ -688,6 +688,7 @@
   "Model": ["模型", "モデル"],
   "Dataset": ["数据集", "データセット"],
   "Release": ["发布版本", "リリース"],
+  "Open artifact": ["访问条目原站", "元のページを開く"],
   "Evidence field": ["证据位置", "根拠の位置"],
   "First observed": ["首次观察", "初回観測"],
   "Observation date": ["观察日期", "観測日"],
