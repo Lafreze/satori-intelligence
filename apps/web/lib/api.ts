@@ -51,8 +51,14 @@ export type Feed = {
   page_size: number;
 };
 
+import { isOwner } from "./access";
 import { notFound } from "next/navigation";
 export async function read<T>(path: string): Promise<T> {
+  if (
+    /^(?:documents(?:[/?]|$)|search\/ranked\?)/.test(path) &&
+    !(await isOwner())
+  )
+    path += (path.includes("?") ? "&" : "?") + "public_view=true";
   const base = process.env.API_BASE_URL || "http://127.0.0.1:8000";
   const response = await fetch(base + "/api/v1/" + path, {
     cache: "no-store",

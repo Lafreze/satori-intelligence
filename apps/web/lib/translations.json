@@ -1,0 +1,468 @@
+{
+  "All indexed sources": ["全部已索引来源", "すべての収集元"],
+  "All sources": ["全部来源", "すべての情報源"],
+  "All subjects": ["全部学科", "すべての分野"],
+  "Analytics": ["统计分析", "統計"],
+  "Archived": ["已归档", "アーカイブ済み"],
+  "Artificial intelligence": ["人工智能", "人工知能"],
+  "Author abstract": ["作者摘要", "著者による要旨"],
+  "Awaiting data": ["等待数据", "データ待ち"],
+  "Awaiting the first records": ["等待首批记录", "最初の収集待ち"],
+  "Blog posts": ["博客文章", "ブログ記事"],
+  "Browse index": ["浏览索引", "索引を見る"],
+  "Browse the paper index →": ["浏览论文索引 →", "論文索引へ →"],
+  "BudgetExceeded": ["预算已用尽", "予算上限到達"],
+  "Cancel project": ["取消研究", "研究をキャンセル"],
+  "Cancelled": ["已取消", "キャンセル済み"],
+  "Change alert": ["变更提醒", "更新通知"],
+  "Change log": ["变更日志", "変更履歴"],
+  "Check the API connection and try again.": [
+    "请检查 API 连接后重试。",
+    "API 接続を確認し、再試行してください。"
+  ],
+  "Check the topic settings and select at least one source.": [
+    "请检查主题设置，并至少选择一个来源。",
+    "テーマの設定を確認し、情報源を一つ以上選んでください。"
+  ],
+  "Chinese": ["中文", "中国語"],
+  "Choose an end date after the start date.": [
+    "结束日期不能早于开始日期。",
+    "終了日には開始日以降の日付を指定してください。"
+  ],
+  "Clear": ["清除", "クリア"],
+  "Clear filters": ["清除筛选", "絞り込みを解除"],
+  "Close navigation": ["关闭导航", "ナビゲーションを閉じる"],
+  "Collection quality": ["采集质量", "収集品質"],
+  "Collection run": ["采集批次", "収集ジョブ"],
+  "Completed": ["已完成", "完了"],
+  "Computation and language": ["计算与语言", "計算と言語"],
+  "Computer vision": ["计算机视觉", "コンピュータビジョン"],
+  "Could not submit the request. Check the question, dates and model settings.": [
+    "提交失败，请检查问题、日期及模型设置。",
+    "送信できませんでした。質問、日付、モデル設定を確認してください。"
+  ],
+  "Could not update this record. Try again.": [
+    "更新失败，请重试。",
+    "更新できませんでした。もう一度お試しください。"
+  ],
+  "Counts use the original publication date, or creation date for repositories. Days with indexed publications are shown.": [
+    "按原始发布日期统计，代码仓库采用创建日期。仅展示有收录记录的日期。",
+    "公開日（リポジトリは作成日）で集計し、収録件数のある日を表示します。"
+  ],
+  "Create a topic to start the first report.": [
+    "创建跟踪主题后将自动生成首份报告。",
+    "テーマを作成すると最初のレポートが生成されます。"
+  ],
+  "Create tracking topic": ["创建跟踪主题", "追跡テーマを作成"],
+  "Cryptography and security": ["密码学与安全", "暗号とセキュリティ"],
+  "Daily": ["每天", "毎日"],
+  "Data pipeline": ["数据采集", "データ収集"],
+  "Data source": ["数据来源", "情報源"],
+  "Data sources": ["数据来源", "情報源"],
+  "Day (UTC)": ["日期（UTC）", "日付（UTC）"],
+  "Day of week": ["星期", "曜日"],
+  "Description": ["简介", "概要"],
+  "Discovery": ["发现", "探索"],
+  "Encoder": ["编码器", "エンコーダー"],
+  "English": ["英语", "英語"],
+  "Evidence limit": ["证据数量上限", "出典数の上限"],
+  "Evidence provenance": ["证据出处", "出典の詳細"],
+  "Excerpt range": ["摘录范围", "抜粋範囲"],
+  "Execution timeline": ["执行记录", "実行履歴"],
+  "Failed": ["失败", "失敗"],
+  "Findings language": ["结论语言", "考察の言語"],
+  "Finished live requests in this period, including historical backfill pages.": [
+    "本期已结束的在线采集请求，包含历史补采。",
+    "期間中に終了した取得リクエストです。過去データの補完を含みます。"
+  ],
+  "Flag report at this many changes (0 disables)": [
+    "提醒所需变更数（0 表示关闭）",
+    "通知する変更件数（0 で無効）"
+  ],
+  "Follow new records and source revisions across scheduled reports.": [
+    "通过定期报告跟进新记录和来源修订。",
+    "定期レポートで新着情報と資料の改訂を追跡します。"
+  ],
+  "Forks": ["派生数", "フォーク数"],
+  "Frequency": ["频率", "頻度"],
+  "Friday": ["星期五", "金曜日"],
+  "Full text": ["全文检索", "全文検索"],
+  "Full text #": ["全文排名 #", "全文順位 #"],
+  "Full-text rank": ["全文排名", "全文順位"],
+  "GitHub repositories": ["GitHub 仓库", "GitHub リポジトリ"],
+  "Human–computer interaction": [
+    "人机交互",
+    "ヒューマンコンピュータインタラクション"
+  ],
+  "Hybrid ranking": ["混合排序", "ハイブリッド検索"],
+  "Include semantic matches": ["包含语义匹配结果", "意味の近い資料も含める"],
+  "Index activity": ["索引动态", "索引の動向"],
+  "Index unavailable": ["索引暂时不可用", "索引を利用できません"],
+  "Indexed": ["收录时间", "収録日"],
+  "Indexed records": ["收录记录", "収録件数"],
+  "Industry": ["行业动态", "業界動向"],
+  "Industry updates": ["行业动态", "業界の新着情報"],
+  "Information retrieval": ["信息检索", "情報検索"],
+  "Ingestion history": ["采集历史", "収集履歴"],
+  "Ingestion run": ["采集批次", "収集ジョブ"],
+  "Ingestion runs": ["采集记录", "収集ジョブ"],
+  "Intelligence brief": ["研究情报简报", "リサーチダイジェスト"],
+  "Interface language": ["界面语言", "表示言語"],
+  "Invalid record.": ["记录无效。", "無効なレコードです。"],
+  "Invalid topic.": ["主题无效。", "無効なテーマです。"],
+  "Japanese": ["日语", "日本語"],
+  "Keywords or phrases, separated by commas": [
+    "关键词或短语，用逗号分隔",
+    "キーワード・フレーズ（カンマ区切り）"
+  ],
+  "Knowledge": ["知识库", "ナレッジ"],
+  "Knowledge collection": ["知识收藏", "マイコレクション"],
+  "LATEST IN THE INDEX": ["最新收录", "最新の収録資料"],
+  "Language unavailable": ["语言未知", "言語不明"],
+  "Latest 25 runs": ["最近 25 次采集", "直近25件"],
+  "Latest reports": ["最新报告", "最新のレポート"],
+  "Latest run": ["最近采集", "直近の収集"],
+  "Latest updated first": ["按更新时间排序", "更新の新しい順"],
+  "Literal keyword": ["精确关键词", "文字列検索"],
+  "Machine learning": ["机器学习", "機械学習"],
+  "Machine learning (statistics)": ["机器学习（统计）", "機械学習（統計）"],
+  "Matching records awaiting a later report": [
+    "等待下期报告的匹配记录",
+    "次回以降に掲載する件数"
+  ],
+  "Model-assisted synthesis": ["模型辅助分析", "モデルによる考察"],
+  "Monday": ["星期一", "月曜日"],
+  "Multiagent systems": ["多智能体系统", "マルチエージェントシステム"],
+  "NeedsReview": ["待复核", "要確認"],
+  "New": ["新增", "新着"],
+  "Next": ["下一页", "次へ"],
+  "Next update": ["下次更新", "次回更新"],
+  "No finished live requests in this period.": [
+    "本期没有已结束的采集请求。",
+    "期間中に終了した取得リクエストはありません。"
+  ],
+  "No indexed categories yet.": [
+    "暂无已收录分类。",
+    "収録済みの分類はまだありません。"
+  ],
+  "No matching papers": ["没有匹配的论文", "該当する論文はありません"],
+  "No matching records": ["没有匹配的记录", "該当する資料はありません"],
+  "No new matching records or revisions.": [
+    "本期没有匹配的新记录或修订。",
+    "該当する新着・改訂はありません。"
+  ],
+  "No publications in this period.": [
+    "本期没有收录的出版物。",
+    "期間中の公開資料はありません。"
+  ],
+  "No response archived": ["未归档响应", "応答の保存なし"],
+  "Observed (UTC)": ["观测时间（UTC）", "観測日時（UTC）"],
+  "Older reports": ["较早报告", "過去のレポート"],
+  "Open issues¹": ["未关闭议题¹", "未解決の課題¹"],
+  "Open original on": ["查看原文 ·", "原典を見る ·"],
+  "Open original ↗": ["查看原文 ↗", "原典を見る ↗"],
+  "Output token budget": ["输出 Token 上限", "出力トークン上限"],
+  "Overview": ["总览", "概要"],
+  "Owner password": ["管理员密码", "管理者パスワード"],
+  "Owner sign-in": ["管理员登录", "管理者ログイン"],
+  "Owner workspace": ["管理工作区", "管理画面"],
+  "Page": ["页", "ページ"],
+  "Page not found": ["找不到页面", "ページが見つかりません"],
+  "Paper index": ["论文索引", "論文索引"],
+  "Paper record": ["论文详情", "論文詳細"],
+  "Papers": ["论文", "論文"],
+  "Partial": ["部分成功", "一部成功"],
+  "Pause tracking": ["暂停跟踪", "追跡を一時停止"],
+  "Paused": ["已暂停", "一時停止中"],
+  "Previous": ["上一页", "前へ"],
+  "Previous observation": ["上次观测", "前回の観測"],
+  "Primary categories in the index": ["索引中的主要分类", "索引内の主な分類"],
+  "Primary category": ["主分类", "主分類"],
+  "Project history": ["项目历史", "プロジェクト履歴"],
+  "Publications in the index": ["已收录的出版物", "収録された公開資料"],
+  "Publish this topic and its report history": [
+    "公开此主题及其全部历史报告",
+    "このテーマと過去のレポートを公開"
+  ],
+  "Published": ["发布日期", "公開日"],
+  "Published from": ["发布日期从", "公開日の開始"],
+  "Published through": ["发布日期至", "公開日の終了"],
+  "Published topics will appear here.": [
+    "已公开的跟踪主题将在此显示。",
+    "公開されたテーマがここに表示されます。"
+  ],
+  "Raw SHA-256": ["原始数据 SHA-256", "元データの SHA-256"],
+  "Read paper": ["阅读论文", "論文を読む"],
+  "Recent activity": ["最近活动", "最近の動き"],
+  "Recently saved first": ["按收藏时间排序", "保存の新しい順"],
+  "Reconnecting to progress updates…": [
+    "正在重连进度更新…",
+    "進捗の配信に再接続中…"
+  ],
+  "Records": ["记录", "レコード"],
+  "Records appear here after the worker imports source metadata.": [
+    "采集器导入元数据后，记录将显示在这里。",
+    "メタデータを取得すると資料がここに表示されます。"
+  ],
+  "Records per report": ["每份报告的记录上限", "レポート1件あたりの掲載上限"],
+  "Recurring research": ["定期研究", "継続リサーチ"],
+  "Remove from collection": ["取消收藏", "コレクションから削除"],
+  "Removed from collection.": [
+    "已取消收藏。",
+    "コレクションから削除しました。"
+  ],
+  "Report history": ["报告历史", "レポート履歴"],
+  "Report language": ["报告语言", "レポートの言語"],
+  "Report method": ["报告生成方式", "レポートの生成方法"],
+  "Report template": ["报告模板", "レポート形式"],
+  "Repositories": ["代码仓库", "リポジトリ"],
+  "Repository observations": ["仓库观测记录", "リポジトリの観測履歴"],
+  "Request": ["请求", "リクエスト"],
+  "Research": ["研究", "リサーチ"],
+  "Research analytics": ["研究统计", "リサーチ統計"],
+  "Research feed": ["研究动态", "リサーチフィード"],
+  "Research notes": ["研究笔记", "研究メモ"],
+  "Research project ·": ["研究项目 ·", "研究プロジェクト ·"],
+  "Research projects": ["研究项目", "研究プロジェクト"],
+  "Research question": ["研究问题", "研究の問い"],
+  "Research record": ["研究记录", "資料詳細"],
+  "Research report": ["研究报告", "調査レポート"],
+  "Research subject": ["研究学科", "研究分野"],
+  "Research subjects": ["研究学科", "研究分野"],
+  "Research workspace": ["研究工作区", "研究ワークスペース"],
+  "Resume tracking": ["恢复跟踪", "追跡を再開"],
+  "Retrieval method": ["检索方式", "検索方法"],
+  "Revision": ["版本", "版"],
+  "Robotics": ["机器人学", "ロボティクス"],
+  "Run again with these settings →": [
+    "使用相同设置再次运行 →",
+    "同じ設定で再実行 →"
+  ],
+  "Run now": ["立即运行", "今すぐ実行"],
+  "Run time (JST)": ["运行时间（日本时间）", "実行時刻（日本時間）"],
+  "Saturday": ["星期六", "土曜日"],
+  "Save a record from its detail page to keep it here.": [
+    "在详情页收藏记录后，可在此查看。",
+    "各資料の詳細画面からここに保存できます。"
+  ],
+  "Save notes": ["保存笔记", "メモを保存"],
+  "Save settings": ["保存设置", "設定を保存"],
+  "Save to collection": ["加入收藏", "コレクションに保存"],
+  "Saved": ["已收藏", "保存済み"],
+  "Saved to collection.": ["已加入收藏。", "コレクションに保存しました。"],
+  "Schema version": ["数据结构版本", "スキーマの版"],
+  "Search": ["搜索", "検索"],
+  "Search intelligence": ["情报搜索", "情報検索"],
+  "Search papers": ["搜索论文", "論文を検索"],
+  "Search records": ["搜索记录", "資料を検索"],
+  "Search saved records, notes and tags": [
+    "搜索收藏、笔记和标签",
+    "保存済みの資料・メモ・タグを検索"
+  ],
+  "Search titles and descriptions": ["搜索标题和简介", "タイトルと概要を検索"],
+  "Semantic": ["语义检索", "意味検索"],
+  "Semantic #": ["语义排名 #", "意味検索順位 #"],
+  "Semantic coverage ·": ["语义索引覆盖 ·", "意味検索の収録率 ·"],
+  "Semantic rank": ["语义排名", "意味検索順位"],
+  "Sign out": ["退出登录", "ログアウト"],
+  "Sign-in failed.": ["登录失败。", "ログインできませんでした。"],
+  "Similarity threshold": ["相似度阈值", "類似度のしきい値"],
+  "Skip to content": ["跳至正文", "本文へ移動"],
+  "Software engineering": ["软件工程", "ソフトウェア工学"],
+  "Sound": ["声音", "音響"],
+  "Source": ["来源", "情報源"],
+  "Source brief": ["来源简报", "資料ダイジェスト"],
+  "Source excerpts": ["原文摘录", "原文の抜粋"],
+  "Source record": ["来源记录", "出典情報"],
+  "Source updated": ["来源更新", "原典の更新日"],
+  "Stars": ["星标数", "スター数"],
+  "Start research": ["开始研究", "調査を開始"],
+  "Start tracking": ["开始跟踪", "追跡を開始"],
+  "Subject coverage": ["学科分布", "分野別の収録状況"],
+  "Submitted questions and reports appear here.": [
+    "已提交的问题和报告将在此显示。",
+    "送信した質問とレポートがここに表示されます。"
+  ],
+  "Submitting…": ["正在提交…", "送信中…"],
+  "Success rate": ["成功率", "成功率"],
+  "Sunday": ["星期日", "日曜日"],
+  "Tags, separated by commas": ["标签，用逗号分隔", "タグ（カンマ区切り）"],
+  "The configured model (": ["已配置的模型（", "設定済みモデル（"],
+  ") receives the question and selected excerpts.": [
+    "）将接收问题和所选摘录。",
+    "）に質問と選択した抜粋が送られます。"
+  ],
+  "The research API is unavailable.": [
+    "研究 API 暂时不可用。",
+    "調査 API を利用できません。"
+  ],
+  "The workspace API is unavailable.": [
+    "工作区 API 暂时不可用。",
+    "ワークスペース API を利用できません。"
+  ],
+  "Thursday": ["星期四", "木曜日"],
+  "Toggle navigation": ["切换导航", "ナビゲーションを切り替え"],
+  "Top": ["前", "上位"],
+  "Topic name": ["主题名称", "テーマ名"],
+  "Topic settings": ["主题设置", "テーマ設定"],
+  "Tracking": ["跟踪中", "追跡中"],
+  "Tracking topic": ["跟踪主题", "追跡テーマ"],
+  "Try again": ["重试", "再試行"],
+  "Try another keyword or subject.": [
+    "试试其他关键词或学科。",
+    "別のキーワードや分野をお試しください。"
+  ],
+  "Tuesday": ["星期二", "火曜日"],
+  "Unarchived": ["未归档", "未アーカイブ"],
+  "Updated": ["已更新", "更新"],
+  "Use dark theme": ["使用深色主题", "ダークテーマに切り替え"],
+  "Use light theme": ["使用浅色主题", "ライトテーマに切り替え"],
+  "Use up to 20 tags of 64 characters and a note under 12,001 characters.": [
+    "最多 20 个标签，每个不超过 64 字符；笔记最多 12,000 字符。",
+    "タグは最大20個（各64文字以内）、メモは12,000文字以内で入力してください。"
+  ],
+  "View index": ["查看索引", "索引を見る"],
+  "View ingestion runs": ["查看采集记录", "収集ジョブを見る"],
+  "View record": ["查看记录", "資料を見る"],
+  "Visitors can browse the index and published Watchtower reports. Sign in to manage this workspace.": [
+    "访客可浏览索引和已公开的跟踪报告。管理工作区需要登录。",
+    "索引と公開済みの追跡レポートは誰でも閲覧できます。管理にはログインしてください。"
+  ],
+  "Waiting for the first collection run.": [
+    "等待首次采集。",
+    "最初の収集待ちです。"
+  ],
+  "Waiting for the first update.": [
+    "正在等待首次更新。",
+    "最初の更新を待っています。"
+  ],
+  "Watchtower": ["研究瞭望台", "ウォッチタワー"],
+  "Wednesday": ["星期三", "水曜日"],
+  "Weekly": ["每周", "毎週"],
+  "Which memory retrieval methods are being studied for long-running agents?": [
+    "长期运行的智能体有哪些记忆检索方法？",
+    "長期稼働するエージェント向けに、どのような記憶検索手法が研究されていますか？"
+  ],
+  "Workspace": ["工作区", "ワークスペース"],
+  "Workspace access": ["工作区访问", "ワークスペースへのアクセス"],
+  "Workspace analytics": ["工作区统计", "ワークスペース統計"],
+  "Your collection is empty": ["暂无收藏", "コレクションは空です"],
+  "Your research index starts here": [
+    "从这里建立你的研究索引",
+    "ここから研究索引を始めましょう"
+  ],
+  "¹ GitHub includes open pull requests in this count.": [
+    "¹ GitHub 的此项计数包含未关闭的拉取请求。",
+    "¹ GitHub の集計には未完了のプルリクエストも含まれます。"
+  ],
+  "← Research projects": ["← 研究项目", "← 研究プロジェクト"],
+  "days": ["天", "日間"],
+  "of": ["/", "/"],
+  "sources": ["个来源", "件の出典"],
+  "sources · semantic coverage": [
+    "个来源 · 语义索引覆盖",
+    "件の出典 · 意味検索の収録率"
+  ],
+  "· up to": ["· 最多", "· 上限"],
+  "· from": ["· 自", "· 開始"],
+  "· through": ["· 至", "· 終了"],
+  "output tokens": ["个输出 Token", "出力トークン"],
+  "characters": ["个字符", "文字"],
+  "applied ·": ["条已应用 ·", "件を反映 ·"],
+  "unchanged": ["条无变化", "件は変更なし"],
+  "· Run": ["· 批次", "· ジョブ"],
+  "· entry": ["· 条目", "· 項目"],
+  "· License": ["· 许可证", "· ライセンス"],
+  "arXiv papers": ["arXiv 论文", "arXiv 論文"],
+  "Planning": ["规划中", "計画中"],
+  "Queued": ["排队中", "待機中"],
+  "Retrieving": ["检索中", "検索中"],
+  "Analyzing": ["分析中", "分析中"],
+  "Verifying": ["核验中", "検証中"],
+  "Local source excerpts": ["本地原文摘录", "ローカル資料の抜粋"],
+  "abstract": ["摘要", "要旨"],
+  "title": ["标题", "タイトル"],
+  "repository": ["个仓库", "件のリポジトリ"],
+  "repositories": ["个仓库", "件のリポジトリ"],
+  "paper": ["篇论文", "件の論文"],
+  "papers": ["篇论文", "件の論文"],
+  "record": ["条记录", "件の資料"],
+  "records": ["条记录", "件の資料"],
+  "saved record": ["条收藏", "件の保存資料"],
+  "saved records": ["条收藏", "件の保存資料"],
+  "article": ["篇文章", "件の記事"],
+  "articles": ["篇文章", "件の記事"],
+  "completed": ["已完成", "完了"],
+  "partial": ["部分成功", "一部成功"],
+  "failed": ["失败", "失敗"],
+  "running": ["运行中", "実行中"],
+  "stars": ["星标数", "スター数"],
+  "forks": ["派生数", "フォーク数"],
+  "open_issues": ["未关闭议题", "未解決の課題"],
+  "unspecified": ["未注明", "未指定"],
+  "Coverage is limited to indexed metadata. Source-reported results have not been independently reproduced.": [
+    "范围仅限已索引的元数据，来源中报告的结果尚未经独立复现。",
+    "対象は収録されたメタデータです。原典の結果は独立に再現されていません。"
+  ],
+  "Model findings are interpretations. Check the cited passages for support.": [
+    "模型给出的是解读，请对照引文核查。",
+    "モデルの考察は引用箇所と照合してください。"
+  ],
+  "Research request received.": [
+    "已收到研究请求。",
+    "調査リクエストを受け付けました。"
+  ],
+  "Rank full-text and semantic candidates within the selected scope.": [
+    "正在对范围内的全文与语义检索结果排序。",
+    "対象範囲の全文検索・意味検索の結果を順位付けします。"
+  ],
+  "Check excerpt offsets and citation references against the retrieved revisions.": [
+    "正在对照文献版本检查摘录位置和引用。",
+    "取得した版と抜粋範囲・引用を照合しています。"
+  ],
+  "Cited model findings and verified source excerpts are ready.": [
+    "已生成带引用的分析和经核验的原文摘录。",
+    "引用付きの考察と検証済みの抜粋が完成しました。"
+  ],
+  "Evidence brief is ready.": [
+    "证据简报已就绪。",
+    "出典付きダイジェストが完成しました。"
+  ],
+  "Excerpt changes": ["摘录变更", "抜粋の変更"],
+  "The prior synthesis attempt was interrupted. Its saved evidence is available for review.": [
+    "上次生成中断，可查看已保存的证据。",
+    "前回の生成は中断されました。保存済みの出典を確認できます。"
+  ],
+  "At least one excerpt could not be reproduced from its archived response.": [
+    "部分摘录无法从归档响应中复现。",
+    "一部の抜粋を保存済みの応答から再現できませんでした。"
+  ],
+  "Archive verification failed. The unverified excerpts were withheld.": [
+    "归档核验失败，未展示未经核验的摘录。",
+    "保存記録との照合に失敗した抜粋は表示していません。"
+  ],
+  "No matching evidence in the selected scope.": [
+    "所选范围内没有匹配证据。",
+    "指定範囲内に該当する出典がありません。"
+  ],
+  "Model output reached the token limit. Source excerpts are available.": [
+    "模型输出已达到上限，可查看原文摘录。",
+    "出力トークン上限に達しました。原文の抜粋は閲覧できます。"
+  ],
+  "Model output failed format, language or citation checks. Source excerpts are available.": [
+    "模型输出未通过格式、语言或引用检查，可查看原文摘录。",
+    "出力の形式、言語、引用の確認に失敗しました。原文の抜粋は閲覧できます。"
+  ],
+  "Model synthesis was unavailable or failed citation validation. Source excerpts are available.": [
+    "模型不可用或引用检查失败，可查看原文摘录。",
+    "モデルを利用できないか、引用の照合に失敗しました。原文の抜粋は閲覧できます。"
+  ],
+  "Cancelled by workspace user.": [
+    "已由管理员取消。",
+    "管理者がキャンセルしました。"
+  ],
+  "Worker could not finish this request.": [
+    "后台进程未能完成请求。",
+    "バックグラウンド処理を完了できませんでした。"
+  ]
+}

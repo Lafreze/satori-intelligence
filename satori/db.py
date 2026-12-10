@@ -131,6 +131,39 @@ events = sa.Table(
 )
 
 
+watches = sa.Table(
+    "watchlists",
+    metadata,
+    sa.Column("id", sa.Integer, primary_key=True),
+    sa.Column("name", sa.Text, nullable=False),
+    sa.Column("settings", JSONB, nullable=False),
+    sa.Column("public", sa.Boolean, nullable=False, server_default=sa.false()),
+    sa.Column("active", sa.Boolean, nullable=False, server_default=sa.true()),
+    sa.Column("tracking_since", timestamp, nullable=False),
+    sa.Column("next_run", timestamp, nullable=False, index=True),
+)
+watch_reports = sa.Table(
+    "watch_reports",
+    metadata,
+    sa.Column("id", sa.Integer, primary_key=True),
+    sa.Column("watch_id", sa.ForeignKey("watchlists.id"), nullable=False, index=True),
+    sa.Column("created_at", timestamp, nullable=False),
+    sa.Column("summary", sa.Text, nullable=False),
+    sa.Column("template", sa.Text, nullable=False),
+    sa.Column("items", JSONB, nullable=False),
+    sa.Column("alert", sa.Boolean, nullable=False),
+    sa.Column("remaining", sa.Integer, nullable=False),
+)
+watch_seen = sa.Table(
+    "watch_seen",
+    metadata,
+    sa.Column("watch_id", sa.ForeignKey("watchlists.id"), primary_key=True),
+    sa.Column("document_id", sa.ForeignKey("documents.id"), primary_key=True),
+    sa.Column("run_id", sa.ForeignKey("ingestion_runs.id"), nullable=False),
+    sa.Column("snapshot", JSONB, nullable=False),
+)
+
+
 @cache
 def engine() -> sa.Engine:
     if url := os.environ.get("DATABASE_URL"):

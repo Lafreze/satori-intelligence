@@ -1,7 +1,9 @@
+import { isOwner } from "@/lib/access";
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!(await isOwner())) return new Response(null, { status: 403 });
   const { id } = await params;
   if (!/^\d{1,10}$/.test(id)) return new Response(null, { status: 404 });
   const cursor =

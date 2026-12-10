@@ -49,7 +49,12 @@ class Ranking(BaseModel):
 
 
 def rank(
-    engine: sa.Engine, question: str, scope: Scope, limit: int, mode: Mode = "hybrid"
+    engine: sa.Engine,
+    question: str,
+    scope: Scope,
+    limit: int,
+    mode: Mode = "hybrid",
+    public_view: bool = False,
 ) -> Ranking:
     d, e = db.documents.c, db.embeddings.c
     conditions = []
@@ -118,7 +123,11 @@ def rank(
             sa.select(
                 db.documents,
                 db.runs.c.raw_sha256.label("checksum"),
-                db.bookmarks.c.document_id.is_not(None).label("saved"),
+                (
+                    sa.false()
+                    if public_view
+                    else db.bookmarks.c.document_id.is_not(None)
+                ).label("saved"),
             )
             .join_from(db.documents, db.runs, d.run_id == db.runs.c.id)
             .outerjoin(db.bookmarks, db.bookmarks.c.document_id == d.id)

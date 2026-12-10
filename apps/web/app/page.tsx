@@ -1,3 +1,6 @@
+import { formatDate } from "@/lib/locale";
+import { getUI, getLocale } from "@/lib/ui";
+import { isOwner } from "@/lib/access";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,7 +16,6 @@ import { Field } from "@/components/field";
 import { Coverage, Empty, PaperList } from "@/components/papers";
 import {
   read,
-  date,
   sourceName,
   recordPath,
   type Feed,
@@ -21,6 +23,9 @@ import {
 } from "@/lib/api";
 
 export default async function Dashboard() {
+  const tr = await getUI();
+  const locale = await getLocale();
+  const owner = await isOwner();
   const [feed, data] = await Promise.all([
     read<Feed>("documents?page_size=6"),
     read<Overview>("overview"),
@@ -29,27 +34,27 @@ export default async function Dashboard() {
   return (
     <>
       <div className="eyebrow">
-        <span className="line" /> Research workspace
+        <span className="line" /> {tr("Research workspace")}{" "}
       </div>
       <div className="heading">
-        <h1>Intelligence brief</h1>
+        <h1>{tr("Intelligence brief")}</h1>
         <span className="today">
           <CalendarDays size={14} />
-          {date(new Date().toISOString(), true)} UTC
+          {formatDate(new Date().toISOString(), locale, true)} UTC
         </span>
       </div>
       <section className="feature">
         <Field />
         <div className="feature-copy">
           <div className="feature-kicker">
-            <Telescope size={16} /> LATEST IN THE INDEX
+            <Telescope size={16} /> {tr("LATEST IN THE INDEX")}{" "}
           </div>
-          <h2>{lead?.title ?? "Your research index starts here"}</h2>
+          <h2>{lead?.title ?? tr("Your research index starts here")}</h2>
           <div className="feature-footer">
             {lead ? (
               <>
                 <Link href={recordPath(lead)}>
-                  {lead.type === "paper" ? "Read paper" : "View record"}{" "}
+                  {lead.type === "paper" ? tr("Read paper") : tr("View record")}{" "}
                   <ArrowUpRight size={14} />
                 </Link>
                 <span>
@@ -57,8 +62,9 @@ export default async function Dashboard() {
                 </span>
               </>
             ) : (
-              <Link href="/activity">
-                View ingestion runs <ArrowRight size={14} />
+              <Link href={owner ? "/activity" : "/watchtower"}>
+                {tr(owner ? "View ingestion runs" : "Watchtower")}{" "}
+                <ArrowRight size={14} />
               </Link>
             )}
           </div>
@@ -67,26 +73,26 @@ export default async function Dashboard() {
       <div className="metrics">
         <Metric
           icon={<BookOpenText />}
-          label="Indexed records"
+          label={tr("Indexed records")}
           value={data.total}
         />
         <Metric
           icon={<Layers />}
-          label="Research subjects"
+          label={tr("Research subjects")}
           value={data.topics.length}
         />
         <Metric
           icon={<Radio />}
-          label="Latest run"
-          value={data.latest_run?.status ?? "Awaiting data"}
+          label={tr("Latest run")}
+          value={tr(data.latest_run?.status ?? "Awaiting data")}
         />
       </div>
       <div className="overview-grid">
         <section className="panel">
           <div className="section-head">
-            <h2>Research feed</h2>
+            <h2>{tr("Research feed")}</h2>
             <Link className="text-link" href="/search">
-              View index <ArrowRight size={14} />
+              {tr("View index")} <ArrowRight size={14} />
             </Link>
           </div>
           {rest.length ? (
@@ -101,7 +107,7 @@ export default async function Dashboard() {
           <Coverage topics={data.topics} total={data.total} />
           <section className="panel source">
             <div className="section-head">
-              <h2>Data sources</h2>
+              <h2>{tr("Data sources")}</h2>
               <Rss size={16} />
             </div>
             <dl>
@@ -112,8 +118,12 @@ export default async function Dashboard() {
                 </div>
               ))}
             </dl>
-            <Link className="text-link" href="/activity">
-              Ingestion history <ArrowRight size={14} />
+            <Link
+              className="text-link"
+              href={owner ? "/activity" : "/watchtower"}
+            >
+              {tr(owner ? "Ingestion history" : "Watchtower")}{" "}
+              <ArrowRight size={14} />
             </Link>
           </section>
         </div>

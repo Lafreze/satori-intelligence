@@ -1,14 +1,23 @@
+import { formatDate } from "@/lib/locale";
+import { getUI, getLocale } from "@/lib/ui";
+import { requireOwner } from "@/lib/access";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { read, date } from "@/lib/api";
 import type { Project } from "@/lib/research";
 import { ResearchForm } from "@/components/research-form";
-export const metadata = { title: "Research workspace" };
+export async function generateMetadata() {
+  const t = await getUI();
+  return { title: t("Research workspace") };
+}
 export default async function Research({
   searchParams,
 }: {
   searchParams: Promise<{ from?: string }>;
 }) {
+  const tr = await getUI();
+  const locale = await getLocale();
+  await requireOwner();
   const { from } = await searchParams;
   const [projects, config, previous] = await Promise.all([
     read<Project[]>("research"),
@@ -21,10 +30,10 @@ export default async function Research({
     <>
       <div className="eyebrow">
         <span className="line" />
-        Research workspace
+        {tr("Research workspace")}{" "}
       </div>
       <div className="heading">
-        <h1>Research projects</h1>
+        <h1>{tr("Research projects")}</h1>
       </div>
       <ResearchForm
         requestKey={randomUUID()}
@@ -32,10 +41,10 @@ export default async function Research({
         previous={previous}
       />
       <section className="panel article-body">
-        <h2>Project history</h2>
+        <h2>{tr("Project history")}</h2>
         {projects.length === 0 && (
           <p className="subnote">
-            Submitted questions and reports appear here.
+            {tr("Submitted questions and reports appear here.")}{" "}
           </p>
         )}
         {projects.map((p) => (
@@ -44,8 +53,8 @@ export default async function Research({
               {p.question}
             </Link>
             <div className="meta">
-              <span className="tag">{p.status}</span>
-              <span>{date(p.created_at)}</span>
+              <span className="tag">{tr(p.status)}</span>
+              <span>{formatDate(p.created_at, locale)}</span>
             </div>
           </div>
         ))}

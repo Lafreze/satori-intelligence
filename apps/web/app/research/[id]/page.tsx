@@ -1,3 +1,5 @@
+import { getUI } from "@/lib/ui";
+import { requireOwner } from "@/lib/access";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { read, sourceName } from "@/lib/api";
@@ -15,6 +17,8 @@ export default async function Detail({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const tr = await getUI();
+  await requireOwner();
   const { id } = await params;
   if (!/^\d{1,10}$/.test(id)) notFound();
   const path = "research/" + id;
@@ -30,40 +34,47 @@ export default async function Detail({
   return (
     <article className="detail">
       <Link className="text-link" href="/research">
-        ← Research projects
+        {tr("← Research projects")}{" "}
       </Link>
-      <div className="eyebrow">Research project · {project.id}</div>
+      <div className="eyebrow">
+        {tr("Research project ·")} {project.id}
+      </div>
       <h1>{project.question}</h1>
       <div className="topic-list">
-        <span className="tag">{project.status}</span>
+        <span className="tag">{tr(project.status)}</span>
         <span className="subnote">
-          {scope.source ? sourceName[scope.source] : "All sources"} · up to{" "}
-          {scope.max_sources} sources{scope.since && " · from " + scope.since}
-          {scope.until && " · through " + scope.until}
+          {scope.source ? sourceName[scope.source] : tr("All sources")}{" "}
+          {tr("· up to")} {scope.max_sources} {tr("sources")}
+          {scope.since && " " + tr("· from") + " " + scope.since}
+          {scope.until && " " + tr("· through") + " " + scope.until}
         </span>
       </div>
       {terminal(project.status) ? (
         <Link className="text-link" href={"/research?from=" + id}>
-          Run again with these settings →
+          {tr("Run again with these settings →")}{" "}
         </Link>
       ) : (
         <form action={cancelResearch.bind(null, project.id)}>
-          <Button variant="outline">Cancel project</Button>
+          <Button variant="outline">{tr("Cancel project")}</Button>
         </form>
       )}
       {report && (
         <>
           <section className="panel article-body">
-            <h2>Research report</h2>
+            <h2>{tr("Research report")}</h2>
             <p className="subnote">
-              {report.method} · {report.evidence.length} sources · semantic
-              coverage {report.indexed}/{report.eligible}
+              {tr(report.method)} · {report.evidence.length}{" "}
+              {tr("sources · semantic coverage")} {report.indexed}/
+              {report.eligible}
             </p>
             {report.model && (
               <p className="subnote">
                 {report.model} · {report.prompt_version}
                 {report.usage.completion_tokens !== undefined &&
-                  " · " + report.usage.completion_tokens + " output tokens"}
+                  " · " +
+                    report.usage.completion_tokens +
+                    " " +
+                    tr("output tokens")}
               </p>
             )}
             {report.findings.map((f, i) => (
@@ -78,7 +89,7 @@ export default async function Detail({
             ))}
             {report.limitations.map((t) => (
               <p key={t} className="subnote">
-                {t}
+                {tr(t)}
               </p>
             ))}
           </section>
@@ -89,8 +100,10 @@ export default async function Detail({
               key={e.number}
             >
               <div className="meta">
-                <span className="tag">Source {e.number}</span>
-                {sourceName[e.source]} · {e.field}
+                <span className="tag">
+                  {tr("Source")} {e.number}
+                </span>
+                {sourceName[e.source]} · {tr(e.field)}
               </div>
               <h2>{e.title}</h2>
               <blockquote>{e.quote}</blockquote>
@@ -100,19 +113,22 @@ export default async function Detail({
                 target="_blank"
                 rel="noreferrer"
               >
-                Open original ↗
+                {tr("Open original ↗")}{" "}
               </a>
               <details>
-                <summary>Evidence provenance</summary>
+                <summary>{tr("Evidence provenance")}</summary>
                 <dl>
                   {[
-                    ["Revision", String(e.version)],
-                    ["Collection run", String(e.run_id)],
-                    ["Excerpt range", e.start + "–" + e.end + " characters"],
-                    ["Full-text rank", e.lexical_rank ?? "—"],
-                    ["Semantic rank", e.semantic_rank ?? "—"],
-                    ["Raw SHA-256", e.raw_sha256],
-                    ["Encoder", report.encoder],
+                    [tr("Revision"), String(e.version)],
+                    [tr("Collection run"), String(e.run_id)],
+                    [
+                      tr("Excerpt range"),
+                      e.start + "–" + e.end + " " + tr("characters"),
+                    ],
+                    [tr("Full-text rank"), e.lexical_rank ?? "—"],
+                    [tr("Semantic rank"), e.semantic_rank ?? "—"],
+                    [tr("Raw SHA-256"), e.raw_sha256],
+                    [tr("Encoder"), report.encoder],
                   ].map(([k, v]) => (
                     <div key={k}>
                       <dt>{k}</dt>
@@ -125,7 +141,7 @@ export default async function Detail({
           ))}
         </>
       )}
-      <Progress id={project.id} initial={events} status={project.status} />
+      <Progress id={project.id} initial={events} status={tr(project.status)} />
     </article>
   );
 }

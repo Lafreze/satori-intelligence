@@ -1,4 +1,5 @@
 "use server";
+import { requireOwner } from "@/lib/access";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 const base = () =>
@@ -7,6 +8,7 @@ export async function submitResearch(
   _previous: string,
   form: FormData,
 ): Promise<string> {
+  await requireOwner();
   const value = (k: string) => String(form.get(k) ?? "").trim();
   if (value("since") && value("until") && value("since") > value("until"))
     return "Choose an end date after the start date.";
@@ -37,6 +39,7 @@ export async function submitResearch(
   redirect("/research/" + id);
 }
 export async function cancelResearch(id: number) {
+  await requireOwner();
   if (!Number.isSafeInteger(id)) return;
   const response = await fetch(base() + "/" + id + "/cancel", {
     method: "POST",

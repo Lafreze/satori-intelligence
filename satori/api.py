@@ -17,14 +17,22 @@ from satori.schemas import (
     Source,
     Topic,
 )
+from satori.watch_api import router as watch_router
 
 app = FastAPI(title="Satori Intelligence", version="0.1.0")
 app.include_router(research_router)
+app.include_router(watch_router)
 prefix = "/api/v1"
 cols = db.documents.c
 
 
-def bookmark_fields():
+def bookmark_fields(public_view: bool = False):
+    if public_view:
+        return (
+            sa.false().label("saved"),
+            sa.null().label("note"),
+            sa.null().label("tags"),
+        )
     return (
         db.bookmarks.c.document_id.is_not(None).label("saved"),
         db.bookmarks.c.note,
@@ -48,8 +56,13 @@ def documents(
     topic: Annotated[str, Query(max_length=100)] = "",
     source: Source | None = None,
     saved: bool = False,
+    public_view: bool = False,
 ) -> DocumentPage:
-    query = sa.select(db.documents, *bookmark_fields()).outerjoin(db.bookmarks)
+    if saved and public_view:
+        raise HTTPException(403, "Collection is private")
+    query = sa.select(db.documents, *bookmark_fields(public_view))
+    if not public_view:
+        query = query.outerjoin(db.bookmarks)
     if source:
         query = query.where(cols.source == source)
     if saved:
@@ -87,11 +100,11 @@ def documents(
 
 
 @app.get(prefix + "/documents/{document_id}")
-def document(document_id: int) -> Document:
+def document(document_id: int, public_view: bool = False) -> Document:
     with db.engine().connect() as conn:
         row = (
             conn.execute(
-                sa.select(db.documents, *bookmark_fields())
+                sa.select(db.documents, *bookmark_fields(public_view))
                 .outerjoin(db.bookmarks)
                 .where(cols.id == document_id)
             )

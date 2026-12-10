@@ -26,6 +26,7 @@ from satori.reports import (
     synthesize,
 )
 from satori.retrieval import Scope, rank
+from satori.watchtower import run_due
 
 TERMINAL = ("Completed", "NeedsReview", "BudgetExceeded", "Failed", "Cancelled")
 RESEARCH_LOCK = 730126
@@ -313,11 +314,20 @@ def main() -> None:
         while index_batch(engine):
             pass
         work_one(engine)
+        run_due(engine)
         return
+    watch_retry = 0.0
     while True:
         indexed = index_batch(engine)
         worked = work_one(engine)
-        if not indexed and not worked:
+        watched = False
+        if time.monotonic() >= watch_retry:
+            try:
+                watched = run_due(engine)
+            except Exception:
+                logging.exception("Watchtower update failed")
+                watch_retry = time.monotonic() + 60
+        if not indexed and not worked and not watched:
             time.sleep(2)
 
 

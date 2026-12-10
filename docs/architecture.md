@@ -1,6 +1,6 @@
 # Workspace architecture
 
-Next.js renders the private research workspace. Server components read FastAPI and server actions submit collection edits. A separate Python process collects public source metadata. PostgreSQL with pgvector holds operational state. DuckDB builds portable analysis snapshots.
+Next.js renders public discovery and a private owner workspace. Server components read FastAPI and server actions submit collection edits. A separate Python process collects public source metadata. PostgreSQL with pgvector holds operational state. DuckDB builds portable analysis snapshots.
 
 ## Intake and recovery
 
@@ -52,7 +52,7 @@ Each export is a full snapshot in a new directory. Personal collection content s
 | `DELETE /collections/default/items/{id}` | Remove the collection reference |
 | `GET /analytics?days=30` | Collection quality and publication volume over 1–90 UTC days |
 
-The system is designed for one local workspace. The front end renders source text without executing markup. Original-source links are validated during normalization. Search uses bound parameters. The API and web containers bind to loopback. The database has no published port.
+The application manages one workspace. The front end renders source text without executing markup. Original-source links are validated during normalization. Search uses bound parameters. The API and web containers bind to loopback. The database has no published port.
 
 
 ## Ranked search and research projects
@@ -62,3 +62,10 @@ The system is designed for one local workspace. The front end renders source tex
 `POST /api/v1/research` accepts an idempotency UUID and returns a durable project. `GET /api/v1/research/{id}/events` streams the timeline with resumable event IDs. The detail, timeline and report endpoints also support polling. A PostgreSQL advisory lock coordinates workers. Cancellation is checked at each persisted transition. An interrupted model call goes to review and requires an explicit rerun.
 
 Evidence snapshots preserve document identity, revision, receipt, raw checksum, field and quote offsets. Before synthesis the worker re-parses the archived input and checks the passage against that original revision. The report retains the text even when a document is later updated. An optional single model call uses an output cap of 128–1600 tokens. Invalid references, interrupted generation and an empty scope have explicit outcomes. The interface distinguishes model interpretations from source text. Excerpt verification does not evaluate factual entailment.
+
+
+## Recurring updates and web permissions
+
+The research worker selects one active due watch under a PostgreSQL row lock with SKIP LOCKED. Report insertion, per-document observation snapshots and the next due time commit in one transaction. Restarts retry uncommitted work. After downtime, a catch-up report compares the current versions against the last reported observations and schedules the next wall-clock slot in Asia/Tokyo. Intermediate versions that changed between observations are not reconstructed. A report's cap bounds the number of records and the in-app alert threshold controls the report flag.
+
+Only Next.js has a public Railway domain. Public document reads exclude bookmark fields. The public Watchtower query applies the visibility condition on the server even for a directly requested topic ID. Mutating server actions, private pages and research event streams verify the owner session. The web service issues an expiring, signed HttpOnly cookie with SameSite=Strict and Secure on Railway, rejects cross-origin writes and limits password attempts per web instance. Rotating the owner password invalidates existing sessions. Four simultaneous ranked queries are allowed per API process. Compose binds to loopback and supports explicit trusted local owner mode. Railway disables this bypass.

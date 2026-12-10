@@ -1,4 +1,5 @@
 "use server";
+import { requireOwner } from "@/lib/access";
 import { revalidatePath } from "next/cache";
 
 export async function changeBookmark(
@@ -6,6 +7,7 @@ export async function changeBookmark(
   _previous: string,
   form: FormData,
 ): Promise<string> {
+  await requireOwner();
   const action = form.get("action");
   if (
     !Number.isSafeInteger(id) ||

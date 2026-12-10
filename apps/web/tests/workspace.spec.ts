@@ -1,4 +1,15 @@
 import { test, expect } from "@playwright/test";
+test.beforeEach(async ({ page, baseURL }) => {
+  if (process.env.E2E_OWNER_PASSWORD) {
+    const response = await page.request.post("/admin/login", {
+      form: { password: process.env.E2E_OWNER_PASSWORD },
+      headers: { Origin: baseURL! },
+      maxRedirects: 0,
+    });
+    expect(response.status()).toBe(303);
+  }
+});
+
 test("open a sourced record from the brief", async ({ page }) => {
   await page.goto("/");
   await expect(
@@ -111,7 +122,9 @@ test("submit a project and follow a verified excerpt", async ({ page }) => {
   await page
     .getByLabel("Research question")
     .fill("How do agents retrieve information from memory?");
-  await page.getByRole("combobox", { name: "Source", exact: true }).selectOption("arxiv");
+  await page
+    .getByRole("combobox", { name: "Source", exact: true })
+    .selectOption("arxiv");
   await page.getByLabel("Evidence limit").fill("2");
   await page.getByRole("button", { name: "Start research" }).click();
   await expect(page).toHaveURL(/\/research\/\d+$/);

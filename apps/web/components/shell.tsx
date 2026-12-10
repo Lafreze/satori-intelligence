@@ -11,7 +11,7 @@ import {
   BookOpen,
   ChevronRight,
   Compass,
-  Database,
+  Radar,
   Layers3,
   Menu,
   Moon,
@@ -22,6 +22,8 @@ import {
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
+import { LanguageContext, LanguageSwitch, useUI } from "./language";
+import { translator, type Locale } from "@/lib/locale";
 const links = [
   { path: "/", label: "Overview", icon: Compass },
   { path: "/papers", label: "Paper index", icon: BookOpen },
@@ -29,11 +31,13 @@ const links = [
   { path: "/industry", label: "Industry", icon: Rss },
   { path: "/search", label: "Search", icon: Search },
   { path: "/research", label: "Research", icon: Telescope },
+  { path: "/watchtower", label: "Watchtower", icon: Radar },
   { path: "/knowledge", label: "Knowledge", icon: Bookmark },
   { path: "/analytics", label: "Analytics", icon: Layers3 },
   { path: "/activity", label: "Ingestion runs", icon: Activity },
 ];
 function ThemeControl() {
+  const tr = useUI();
   const [dark, setDark] = useState(false);
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === "dark");
@@ -50,82 +54,107 @@ function ThemeControl() {
       variant="outline"
       size="icon"
       onClick={toggle}
-      aria-label={dark ? "Use light theme" : "Use dark theme"}
+      aria-label={dark ? tr("Use light theme") : tr("Use dark theme")}
     >
       {dark ? <Sun size={16} /> : <Moon size={16} />}
     </Button>
   );
 }
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({
+  children,
+  locale,
+  owner,
+}: {
+  children: React.ReactNode;
+  locale: Locale;
+  owner: boolean;
+}) {
+  const tr = translator(locale);
+
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const selected = links.find((link) =>
     link.path === "/" ? pathname === "/" : pathname.startsWith(link.path),
   );
   return (
-    <div className="workspace">
-      <a className="skip" href="#content">
-        Skip to content
-      </a>
-      {open && (
-        <button
-          className="scrim"
-          aria-label="Close navigation"
-          onClick={() => setOpen(false)}
-        />
-      )}
-      <aside className={"rail " + (open ? "open" : "")}>
-        <Link href="/" className="brand" onClick={() => setOpen(false)}>
-          <span className="brandmark">
-            <Layers3 size={26} />
-          </span>
-          <span>
-            Satori<small>INTELLIGENCE</small>
-          </span>
-        </Link>
-        <div className="rail-section">Workspace</div>
-        <nav>
-          {links.map(({ path, label, icon: Icon }) => (
-            <Link
-              key={path}
-              href={path}
-              onClick={() => setOpen(false)}
-              aria-current={selected?.path === path ? "page" : undefined}
+    <LanguageContext.Provider value={locale}>
+      <div className="workspace">
+        <a className="skip" href="#content">
+          {tr("Skip to content")}{" "}
+        </a>
+        {open && (
+          <button
+            className="scrim"
+            aria-label={tr("Close navigation")}
+            onClick={() => setOpen(false)}
+          />
+        )}
+        <aside className={"rail " + (open ? "open" : "")}>
+          <Link href="/" className="brand" onClick={() => setOpen(false)}>
+            <span className="brandmark">
+              <Layers3 size={26} />
+            </span>
+            <span>
+              Satori<small>INTELLIGENCE</small>
+            </span>
+          </Link>
+          <div className="rail-section">{tr("Workspace")}</div>
+          <nav>
+            {links
+              .filter(
+                (link) =>
+                  owner ||
+                  !["/research", "/knowledge", "/activity"].includes(link.path),
+              )
+              .map(({ path, label, icon: Icon }) => (
+                <Link
+                  key={path}
+                  href={path}
+                  onClick={() => setOpen(false)}
+                  aria-current={selected?.path === path ? "page" : undefined}
+                >
+                  <Icon size={17} />
+                  {tr(label)}
+                </Link>
+              ))}
+          </nav>
+          <div className="rail-bottom">
+            <div>
+              <Link prefetch={false} href="/admin">
+                {tr(owner ? "Owner workspace" : "Owner sign-in")}
+              </Link>
+            </div>
+          </div>
+        </aside>
+        <div className="stage">
+          <header className="topbar">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="mobile-nav"
+              aria-label={tr("Toggle navigation")}
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
             >
-              <Icon size={17} />
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <div className="rail-bottom">
-          <Database size={18} />
-          <div>
-            Personal workspace<small>Research index</small>
-          </div>
+              {open ? <X /> : <Menu />}
+            </Button>
+            <PanelLeft size={16} className="desk-icon" />
+            <span className="crumb">{tr("Workspace")}</span>
+            <ChevronRight size={13} />
+            <strong>{tr(selected?.label ?? "Workspace")}</strong>
+            <div className="top-actions">
+              <LanguageSwitch />
+              <ThemeControl />
+            </div>
+          </header>
+          <main id="content">{children}</main>
+          <footer className="site-credit">
+            <a href="https://www.satoriscarlet.com/" rel="author">
+              © {new Date().getUTCFullYear()} Satori Scarlet
+            </a>
+          </footer>
         </div>
-      </aside>
-      <div className="stage">
-        <header className="topbar">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="mobile-nav"
-            aria-label="Toggle navigation"
-            aria-expanded={open}
-            onClick={() => setOpen(!open)}
-          >
-            {open ? <X /> : <Menu />}
-          </Button>
-          <PanelLeft size={16} className="desk-icon" />
-          <span className="crumb">Workspace</span>
-          <ChevronRight size={13} />
-          <strong>{selected?.label ?? "Workspace"}</strong>
-          <div className="top-actions">
-            <ThemeControl />
-          </div>
-        </header>
-        <main id="content">{children}</main>
       </div>
-    </div>
+    </LanguageContext.Provider>
   );
 }

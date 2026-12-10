@@ -1,6 +1,11 @@
+import { formatDate } from "@/lib/locale";
+import { getUI, getLocale } from "@/lib/ui";
 import Link from "next/link";
-import { read, sourceName, date, type Source } from "@/lib/api";
-export const metadata = { title: "Research analytics" };
+import { read, sourceName, type Source } from "@/lib/api";
+export async function generateMetadata() {
+  const t = await getUI();
+  return { title: t("Research analytics") };
+}
 type Report = {
   since: string;
   until: string;
@@ -19,6 +24,8 @@ export default async function Analytics({
 }: {
   searchParams: Promise<{ days?: string }>;
 }) {
+  const tr = await getUI();
+  const locale = await getLocale();
   const selected = (await searchParams).days;
   const days = selected === "7" || selected === "90" ? selected : "30";
   const data = await read<Report>("analytics?days=" + days);
@@ -31,10 +38,10 @@ export default async function Analytics({
   return (
     <>
       <div className="eyebrow">
-        <span className="line" /> Workspace analytics
+        <span className="line" /> {tr("Workspace analytics")}{" "}
       </div>
       <div className="heading">
-        <h1>Index activity</h1>
+        <h1>{tr("Index activity")}</h1>
       </div>
       <div className="filters">
         {["7", "30", "90"].map((n) => (
@@ -44,28 +51,30 @@ export default async function Analytics({
             className="range"
             href={"/analytics?days=" + n}
           >
-            {n} days
+            {n} {tr("days")}{" "}
           </Link>
         ))}
         <span className="subnote">
-          {date(data.since)} – {date(data.until)} UTC
+          {formatDate(data.since, locale)} – {formatDate(data.until, locale)}{" "}
+          UTC
         </span>
       </div>
       <section className="panel article-body">
-        <h2>Collection quality</h2>
+        <h2>{tr("Collection quality")}</h2>
         <p className="subnote">
-          Finished live requests in this period, including historical backfill
-          pages.
+          {tr(
+            "Finished live requests in this period, including historical backfill pages.",
+          )}{" "}
         </p>
         <div className="observations">
           <table>
             <thead>
               <tr>
-                <th>Source</th>
-                <th>Completed</th>
-                <th>Partial</th>
-                <th>Failed</th>
-                <th>Success rate</th>
+                <th>{tr("Source")}</th>
+                <th>{tr("Completed")}</th>
+                <th>{tr("Partial")}</th>
+                <th>{tr("Failed")}</th>
+                <th>{tr("Success rate")}</th>
               </tr>
             </thead>
             <tbody>
@@ -88,23 +97,24 @@ export default async function Analytics({
           </table>
         </div>
         {!data.sources.length && (
-          <p>No finished live requests in this period.</p>
+          <p>{tr("No finished live requests in this period.")}</p>
         )}
       </section>
       <section className="panel article-body">
-        <h2>Publications in the index</h2>
+        <h2>{tr("Publications in the index")}</h2>
         <p className="subnote">
-          Counts use the original publication date, or creation date for
-          repositories. Days with indexed publications are shown.
+          {tr(
+            "Counts use the original publication or creation date for repositories. Days with indexed publications are shown.",
+          )}{" "}
         </p>
         <div className="observations">
           <table>
             <thead>
               <tr>
-                <th>Day (UTC)</th>
-                <th>Papers</th>
-                <th>Repositories</th>
-                <th>Blog posts</th>
+                <th>{tr("Day (UTC)")}</th>
+                <th>{tr("Papers")}</th>
+                <th>{tr("Repositories")}</th>
+                <th>{tr("Blog posts")}</th>
               </tr>
             </thead>
             <tbody>
@@ -121,7 +131,7 @@ export default async function Analytics({
             </tbody>
           </table>
         </div>
-        {!daily.size && <p>No publications in this period.</p>}
+        {!daily.size && <p>{tr("No publications in this period.")}</p>}
       </section>
     </>
   );

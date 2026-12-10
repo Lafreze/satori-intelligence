@@ -1,5 +1,6 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useUI, LanguageContext } from "@/components/language";
+import { useActionState, useContext, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { submitResearch } from "@/app/research/actions";
 import type { Project } from "@/lib/research";
@@ -12,6 +13,8 @@ export function ResearchForm({
   model: string | null;
   previous?: Project;
 }) {
+  const tr = useUI();
+  const locale = useContext(LanguageContext);
   const [error, submit, pending] = useActionState(submitResearch, "");
   const [method, setMethod] = useState(
     previous?.settings.synthesis && model ? "model" : "excerpts",
@@ -20,7 +23,7 @@ export function ResearchForm({
     <form action={submit} className="panel article-body bookmark-form">
       <input type="hidden" name="request_key" value={requestKey} />
       <label>
-        Research question
+        {tr("Research question")}{" "}
         <textarea
           name="question"
           required
@@ -28,21 +31,23 @@ export function ResearchForm({
           maxLength={500}
           rows={2}
           defaultValue={previous?.question}
-          placeholder="Which memory retrieval methods are being studied for long-running agents?"
+          placeholder={tr(
+            "Which memory retrieval methods are being studied for long-running agents?",
+          )}
         />
       </label>
       <div className="research-options">
         <label>
-          Source
+          {tr("Source")}{" "}
           <select name="source" defaultValue={previous?.settings.source ?? ""}>
-            <option value="">All indexed sources</option>
-            <option value="arxiv">arXiv papers</option>
-            <option value="github">GitHub repositories</option>
-            <option value="rss">Industry updates</option>
+            <option value="">{tr("All indexed sources")}</option>
+            <option value="arxiv">{tr("arXiv papers")}</option>
+            <option value="github">{tr("GitHub repositories")}</option>
+            <option value="rss">{tr("Industry updates")}</option>
           </select>
         </label>
         <label>
-          Evidence limit
+          {tr("Evidence limit")}{" "}
           <input
             type="number"
             name="max_sources"
@@ -53,7 +58,7 @@ export function ResearchForm({
           />
         </label>
         <label>
-          Published from
+          {tr("Published from")}{" "}
           <input
             type="date"
             name="since"
@@ -61,7 +66,7 @@ export function ResearchForm({
           />
         </label>
         <label>
-          Published through
+          {tr("Published through")}{" "}
           <input
             type="date"
             name="until"
@@ -72,26 +77,29 @@ export function ResearchForm({
       {model && (
         <div className="research-options">
           <label>
-            Report method
+            {tr("Report method")}{" "}
             <select
               name="method"
               value={method}
               onChange={(e) => setMethod(e.target.value)}
             >
-              <option value="excerpts">Source excerpts</option>
-              <option value="model">Model-assisted synthesis</option>
+              <option value="excerpts">{tr("Source excerpts")}</option>
+              <option value="model">{tr("Model-assisted synthesis")}</option>
             </select>
           </label>
           {method === "model" && (
             <label>
-              Findings language
+              {tr("Findings language")}{" "}
               <select
                 name="language"
-                defaultValue={previous?.settings.language ?? "English"}
+                defaultValue={
+                  previous?.settings.language ??
+                  { en: "English", zh: "Chinese", ja: "Japanese" }[locale]
+                }
               >
-                <option>English</option>
-                <option>Chinese</option>
-                <option>Japanese</option>
+                <option value="English">{tr("English")}</option>
+                <option value="Chinese">{tr("Chinese")}</option>
+                <option value="Japanese">{tr("Japanese")}</option>
               </select>
             </label>
           )}
@@ -99,7 +107,7 @@ export function ResearchForm({
       )}
       {method === "model" && (
         <label>
-          Output token budget
+          {tr("Output token budget")}{" "}
           <input
             name="budget"
             type="number"
@@ -112,16 +120,17 @@ export function ResearchForm({
       )}
       {method === "model" && (
         <p className="subnote">
-          The configured model ({model}) receives the question and selected
-          excerpts.
+          {tr("The configured model (")}
+          {model}
+          {tr(") receives the question and selected excerpts.")}{" "}
         </p>
       )}
       <div>
         <Button disabled={pending}>
-          {pending ? "Submitting…" : "Start research"}
+          {pending ? tr("Submitting…") : tr("Start research")}
         </Button>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{tr(error)}</p>}
     </form>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useUI } from "@/components/language";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { terminal, type ResearchEvent } from "@/lib/research";
@@ -11,6 +12,7 @@ export function Progress({
   initial: ResearchEvent[];
   status: string;
 }) {
+  const tr = useUI();
   const router = useRouter();
   const [events, setEvents] = useState(initial);
   const [reconnecting, setReconnecting] = useState(false);
@@ -40,14 +42,14 @@ export function Progress({
   }, [id, initial, status, router]);
   return (
     <section className="panel article-body">
-      <h2>Execution timeline</h2>
+      <h2>{tr("Execution timeline")}</h2>
       {reconnecting && !terminal(status) && (
-        <p role="status">Reconnecting to progress updates…</p>
+        <p role="status">{tr("Reconnecting to progress updates…")}</p>
       )}
       <ol className="timeline">
         {events.map((e) => (
           <li key={e.id}>
-            <strong>{e.status}</strong> {e.message}
+            <strong>{tr(e.status)}</strong> {tr(e.message)}
           </li>
         ))}
       </ol>

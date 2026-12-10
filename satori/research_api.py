@@ -1,4 +1,5 @@
 import asyncio
+from threading import BoundedSemaphore
 from typing import Annotated
 
 import sqlalchemy as sa
@@ -22,7 +23,11 @@ from satori.retrieval import Mode, Ranking, Scope, rank
 router = APIRouter(prefix="/api/v1")
 
 
+search_slots = BoundedSemaphore(4)
+
+
 class RankedQuery(Scope):
+    public_view: bool = False
     q: Annotated[str, Query(min_length=1, max_length=500)]
     limit: Annotated[int, Query(ge=1, le=50)] = 10
     mode: Mode = "hybrid"
@@ -30,7 +35,14 @@ class RankedQuery(Scope):
 
 @router.get("/search/ranked")
 def ranked(params: Annotated[RankedQuery, Query()]) -> Ranking:
-    return rank(db.engine(), params.q, params, params.limit, params.mode)
+    if not search_slots.acquire(blocking=False):
+        raise HTTPException(429, "Search is busy", headers={"Retry-After": "2"})
+    try:
+        return rank(
+            db.engine(), params.q, params, params.limit, params.mode, params.public_view
+        )
+    finally:
+        search_slots.release()
 
 
 @router.get("/research/config")

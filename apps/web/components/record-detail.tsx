@@ -1,10 +1,12 @@
+import { formatDate } from "@/lib/locale";
+import { getUI, getLocale } from "@/lib/ui";
+import { isOwner } from "@/lib/access";
 import { BookmarkEditor } from "@/components/bookmark";
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import {
   read,
-  date,
   subject,
   sourceName,
   type Paper,
@@ -19,6 +21,8 @@ export async function RecordDetail({
   params: Promise<{ id: string }>;
   paperOnly?: boolean;
 }) {
+  const tr = await getUI();
+  const locale = await getLocale();
   const { id } = await params;
   if (!/^\d{1,10}$/.test(id)) notFound();
   const paper = await read<Paper>("documents/" + id);
@@ -35,7 +39,7 @@ export async function RecordDetail({
   return (
     <article className="detail">
       <Link href={index[0]} className="text-link">
-        <ArrowLeft size={15} /> {index[1]}
+        <ArrowLeft size={15} /> {tr(index[1])}
       </Link>
       <div className="eyebrow">
         {sourceName[paper.source]} · {paper.external_id}
@@ -56,32 +60,36 @@ export async function RecordDetail({
         target="_blank"
         rel="noreferrer"
       >
-        Open original on {sourceName[paper.source]} <ArrowUpRight size={14} />
+        {tr("Open original on")} {sourceName[paper.source]}{" "}
+        <ArrowUpRight size={14} />
       </a>
       {paper.abstract && (
         <section className="panel article-body">
           <h2>
-            {paper.source === "arxiv" ? "Author abstract" : "Description"}
+            {paper.source === "arxiv"
+              ? tr("Author abstract")
+              : tr("Description")}
           </h2>
           <p>{paper.abstract}</p>
         </section>
       )}
       {paper.source === "github" && (
         <section className="panel article-body">
-          <h2>Repository observations</h2>
+          <h2>{tr("Repository observations")}</h2>
           <p className="subnote">
-            {String(paper.attributes.language ?? "Language unavailable")} ·
-            License {String(paper.attributes.license ?? "unspecified")} ·{" "}
-            {paper.attributes.archived ? "Archived" : "Unarchived"}
+            {String(paper.attributes.language ?? tr("Language unavailable"))}{" "}
+            {tr("· License")}{" "}
+            {String(paper.attributes.license ?? tr("unspecified"))} ·{" "}
+            {paper.attributes.archived ? tr("Archived") : tr("Unarchived")}
           </p>
           <div className="observations">
             <table>
               <thead>
                 <tr>
-                  <th>Observed (UTC)</th>
-                  <th>Stars</th>
-                  <th>Forks</th>
-                  <th>Open issues¹</th>
+                  <th>{tr("Observed (UTC)")}</th>
+                  <th>{tr("Stars")}</th>
+                  <th>{tr("Forks")}</th>
+                  <th>{tr("Open issues¹")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -101,20 +109,22 @@ export async function RecordDetail({
               </tbody>
             </table>
           </div>
-          <small>¹ GitHub includes open pull requests in this count.</small>
+          <small>
+            {tr("¹ GitHub includes open pull requests in this count.")}
+          </small>
         </section>
       )}
-      <BookmarkEditor item={paper} />
+      {(await isOwner()) && <BookmarkEditor item={paper} />}
       <section className="panel article-body">
-        <h2>Source record</h2>
+        <h2>{tr("Source record")}</h2>
         <dl>
           {[
-            ["Primary category", subject(paper.primary_topic)],
-            ["Published", date(paper.published_at)],
-            ["Source updated", date(paper.updated_at)],
-            ["Indexed", date(paper.ingested_at)],
-            ["Ingestion run", String(paper.run_id)],
-            ["Schema version", String(paper.schema_version)],
+            [tr("Primary category"), tr(subject(paper.primary_topic))],
+            [tr("Published"), formatDate(paper.published_at, locale)],
+            [tr("Source updated"), formatDate(paper.updated_at, locale)],
+            [tr("Indexed"), formatDate(paper.ingested_at, locale)],
+            [tr("Ingestion run"), String(paper.run_id)],
+            [tr("Schema version"), String(paper.schema_version)],
           ].map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>

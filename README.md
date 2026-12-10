@@ -47,6 +47,12 @@ docker compose -p satori-fixture run --rm --no-deps -v "$PWD/tests/fixtures:/fix
 docker compose -p satori-fixture run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --source rss --file /fixtures/synthetic.rss
 ```
 
+## Watchtower and public access
+
+Open **Watchtower** to read published topics and their report history. The owner can create a private topic, choose sources, keywords, optional semantic similarity, daily or weekly Japan time, report language, template, change-count alert and maximum records per report. The first run checks records observed in the last seven days. Later reports distinguish previously unseen documents from new revisions. Excess matches remain eligible for later runs. Each entry links to its original and includes the archived receipt checksum. A change alert appears in the report when its threshold is reached. Paused topics retain their history. Reporting uses stored source metadata and has zero generative-model token cost.
+
+Visitors can browse discovery, search, analytics and explicitly published watches. Existing research jobs, notes and raw ingestion logs require an owner session. Publishing a topic makes its entire report history visible. Removing publication makes the topic private again. The interface supports English, Simplified Chinese and Japanese, initially follows the browser language and remembers a manual selection. Source titles and quotations retain the publisher's language.
+
 ## Railway deployment
 
 Deploy PostgreSQL with the `pgvector/pgvector:pg17` image and mount a persistent volume at `/var/lib/postgresql/data`. Set `POSTGRES_DB`, `POSTGRES_USER`, a generated `POSTGRES_PASSWORD` and `PGDATA=/var/lib/postgresql/data/pgdata`. Connect the three Python services to that database over the private network with the same credentials and `POSTGRES_HOST`.
@@ -56,7 +62,7 @@ Deploy PostgreSQL with the `pgvector/pgvector:pg17` image and mount a persistent
 | api | repository root | Image default on port 8000, pre-deploy command `alembic upgrade head`, health check `/api/v1/health` |
 | research-worker | repository root | `python -m satori.research` |
 | ingestion-worker | repository root | `python -m satori.worker` |
-| web | `apps/web` | Set `PORT=3000`, `HOSTNAME=0.0.0.0`, `API_BASE_URL=http://api.railway.internal:8000` and a generated `WORKSPACE_PASSWORD`. Add the HTTPS domain to this service. Sign in as `satori`. |
+| web | `apps/web` | Set `PORT=3000`, `HOSTNAME=0.0.0.0`, `API_BASE_URL=http://api.railway.internal:8000` and a generated `WORKSPACE_PASSWORD`. Add the HTTPS domain to this service. Visitors can browse immediately. Enter the owner password at `/admin` to manage the workspace. |
 | synthesis | `deploy/synthesis` | Optional private llama.cpp endpoint on port 8080, with a checksum-verified Qwen2.5 1.5B model |
 
 For model-assisted reports set `RESEARCH_MODEL_URL=http://synthesis.railway.internal:8080/v1` and `RESEARCH_MODEL=qwen2.5-1.5b-instruct-q4_k_m` on the API and research worker. An alternative OpenAI-compatible endpoint needs support for JSON response mode. Set its optional `RESEARCH_MODEL_KEY` on the research worker. Selecting synthesis sends the question, passage titles and excerpts to that endpoint. The default evidence brief runs entirely in the application.
@@ -134,6 +140,6 @@ The [acceptance measurements](benchmarks/README.md) record the dataset, replay r
 
 This release covers the multi-source intelligence feed, single-user knowledge collection and local data exports. Daily arXiv discovery polls a bounded recent batch. Historical backfill fills larger windows. GitHub history starts with the first observation of each configured repository. An RSS source can expose only the records currently in its feed.
 
-Ranked search uses English metadata and a CPU encoder. Research uses titles and abstracts or feed descriptions. Its citation checks establish the origin of each excerpt. Readers can assess how well it supports an interpretation. The next planned feature is recurring Watchtower research. A sustained 30-day operations baseline requires a continuously running deployment.
+Ranked search uses English metadata and a CPU encoder. Research uses titles and abstracts or feed descriptions. Its citation checks establish the origin of each excerpt. Readers can assess how well it supports an interpretation. Watchtower runs recurring evidence updates in the research worker. A sustained 30-day operations baseline requires a continuously running deployment.
 
 See the [architecture notes](docs/architecture.md) for data contracts, failure handling and API routes. arXiv descriptive metadata is available under CC0. Original article licenses apply to paper content. The worker retrieves metadata and links to the versioned abstract page. [arXiv API Terms of Use](https://info.arxiv.org/help/api/tou.html)

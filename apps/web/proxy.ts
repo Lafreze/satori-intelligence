@@ -1,28 +1,29 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-
-function digest(value: string) {
-  return createHash("sha256").update(value).digest();
-}
+import { sessionName, validSession } from "@/lib/session";
 
 export function proxy(request: NextRequest) {
-  const password = process.env.WORKSPACE_PASSWORD;
-  if (!password) {
-    if (process.env.RAILWAY_ENVIRONMENT_ID) {
-      return new NextResponse("Workspace access is awaiting configuration.", { status: 503 });
+  if (!["GET", "HEAD"].includes(request.method)) {
+    const origin = request.headers.get("origin");
+    let originHost;
+    try {
+      originHost = new URL(origin ?? "").host;
+    } catch {
+      return new NextResponse(null, { status: 403 });
     }
-    return NextResponse.next();
+    if (originHost !== request.headers.get("host"))
+      return new NextResponse(null, { status: 403 });
+    if (
+      request.nextUrl.pathname !== "/admin/login" &&
+      !validSession(request.cookies.get(sessionName)?.value)
+    )
+      return new NextResponse(null, { status: 403 });
   }
-
-  const expected = "Basic " + Buffer.from("satori:" + password).toString("base64");
-  if (timingSafeEqual(digest(request.headers.get("authorization") ?? ""), digest(expected))) {
-    return NextResponse.next();
-  }
-  return new NextResponse("Sign in to Satori Intelligence.", {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": 'Basic realm="Satori Intelligence", charset="UTF-8"',
-      "Cache-Control": "no-store",
-    },
-  });
+  const res = NextResponse.next();
+  res.headers.set("X-Content-Type-Options", "nosniff");
+  res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.headers.set(
+    "Content-Security-Policy",
+    "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+  );
+  return res;
 }

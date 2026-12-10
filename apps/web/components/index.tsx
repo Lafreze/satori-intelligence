@@ -1,3 +1,4 @@
+import { getUI } from "@/lib/ui";
 import type { Ranking } from "@/lib/research";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
@@ -29,6 +30,7 @@ export async function Index({
   searchParams: Promise<Params>;
   view: keyof typeof views;
 }) {
+  const tr = await getUI();
   const params = await searchParams;
   const { title, source, noun } = views[view];
   const path = "/" + view;
@@ -94,10 +96,10 @@ export async function Index({
   return (
     <>
       <div className="eyebrow">
-        <span className="line" /> Discovery
+        <span className="line" /> {tr("Discovery")}{" "}
       </div>
       <div className="heading">
-        <h1>{title}</h1>
+        <h1>{tr(title)}</h1>
       </div>
       <form
         className="filters"
@@ -108,69 +110,84 @@ export async function Index({
           <Search size={17} />
           <input
             name="q"
-            aria-label={view === "papers" ? "Search papers" : "Search records"}
+            aria-label={
+              view === "papers" ? tr("Search papers") : tr("Search records")
+            }
             placeholder={
               view === "knowledge"
-                ? "Search saved records, notes and tags"
-                : "Search titles and descriptions"
+                ? tr("Search saved records, notes and tags")
+                : tr("Search titles and descriptions")
             }
             defaultValue={q}
             maxLength={200}
           />
         </label>
         {!source && (
-          <select name="source" aria-label="Data source" defaultValue={choice}>
-            <option value="">All sources</option>
+          <select
+            name="source"
+            aria-label={tr("Data source")}
+            defaultValue={choice}
+          >
+            <option value="">{tr("All sources")}</option>
             <option value="arxiv">arXiv</option>
             <option value="github">GitHub</option>
             <option value="rss">Hugging Face Blog</option>
           </select>
         )}
-        <select name="topic" aria-label="Research subject" defaultValue={topic}>
-          <option value="">All subjects</option>
+        <select
+          name="topic"
+          aria-label={tr("Research subject")}
+          defaultValue={topic}
+        >
+          <option value="">{tr("All subjects")}</option>
           {data.topics.map((t) => (
             <option key={t.name} value={t.name}>
-              {subject(t.name)}
+              {tr(subject(t.name))}
             </option>
           ))}
         </select>
         {view === "search" && (
-          <select aria-label="Retrieval method" name="mode" defaultValue={mode}>
-            <option value="hybrid">Hybrid ranking</option>
-            <option value="lexical">Full text</option>
-            <option value="semantic">Semantic</option>
-            <option value="literal">Literal keyword</option>
+          <select
+            aria-label={tr("Retrieval method")}
+            name="mode"
+            defaultValue={mode}
+          >
+            <option value="hybrid">{tr("Hybrid ranking")}</option>
+            <option value="lexical">{tr("Full text")}</option>
+            <option value="semantic">{tr("Semantic")}</option>
+            <option value="literal">{tr("Literal keyword")}</option>
           </select>
         )}
-        <Button type="submit">Search</Button>
+        <Button type="submit">{tr("Search")}</Button>
         {(q || topic || choice) && (
           <Link className="text-link" href={path}>
-            Clear
+            {tr("Clear")}{" "}
           </Link>
         )}
       </form>
       <section className="panel">
         <div className="section-head">
           <h2>
-            {ranking ? "Top " : ""}
+            {ranking ? tr("Top") + " " : ""}
             {feed.total}{" "}
             {feed.total === 1
-              ? noun
+              ? tr(noun)
               : noun === "repository"
-                ? "repositories"
-                : noun + "s"}
+                ? tr("repositories")
+                : tr(noun + "s")}
           </h2>
           <span className="subnote">
             {ranking
               ? mode === "lexical"
-                ? "Full-text rank"
-                : "Semantic coverage · " +
+                ? tr("Full-text rank")
+                : tr("Semantic coverage ·") +
+                  " " +
                   ranking.indexed +
                   "/" +
                   ranking.eligible
               : view === "knowledge"
-                ? "Recently saved first"
-                : "Latest updated first"}
+                ? tr("Recently saved first")
+                : tr("Latest updated first")}
           </span>
         </div>
         {feed.items.length ? (
@@ -185,15 +202,15 @@ export async function Index({
           <div className="pagination">
             {page > 1 && (
               <Link href={href(Math.min(page - 1, last))}>
-                <ChevronLeft size={14} /> Previous
+                <ChevronLeft size={14} /> {tr("Previous")}{" "}
               </Link>
             )}
             <span>
-              Page {page} of {last}
+              {tr("Page")} {page} {tr("of")} {last}
             </span>
             {page < last && (
               <Link href={href(page + 1)}>
-                Next <ChevronRight size={14} />
+                {tr("Next")} <ChevronRight size={14} />
               </Link>
             )}
           </div>

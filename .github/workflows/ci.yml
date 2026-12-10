@@ -24,6 +24,7 @@ jobs:
       - name: Start the Compose application
         run: |
           echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+          echo "WORKSPACE_PASSWORD=$(openssl rand -hex 32)" >> .env
           docker compose up --build -d web research-worker
           docker compose run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --file /fixtures/synthetic.atom
           docker compose run --rm --no-deps -v "$PWD/tests/fixtures:/fixtures:ro" worker python -m satori.worker --source github --file /fixtures/synthetic-repo.json
@@ -41,7 +42,8 @@ jobs:
         working-directory: apps/web
         run: |
           pnpm exec playwright install --with-deps chromium
-          pnpm smoke
+          source ../../.env
+          E2E_OWNER_PASSWORD="$WORKSPACE_PASSWORD" pnpm smoke
       - name: Show service status
         if: failure()
         run: docker compose ps -a && docker compose logs --tail 80

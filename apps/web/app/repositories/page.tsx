@@ -1,5 +1,9 @@
+import { getUI } from "@/lib/ui";
 import { Index, type Params } from "@/components/index";
-export const metadata = { title: "Repositories" };
+export async function generateMetadata() {
+  const t = await getUI();
+  return { title: t("Repositories") };
+}
 export default function Page({
   searchParams,
 }: {
