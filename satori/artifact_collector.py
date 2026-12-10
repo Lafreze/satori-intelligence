@@ -37,7 +37,10 @@ def backfill(engine):
                             ),
                         ),
                     ),
-                    sa.or_(i.stamp.is_(None), i.stamp < d.run_id),
+                    sa.or_(
+                        i.stamp.is_(None),
+                        i.stamp < a.document_stamp(sa.cast(d.run_id, sa.BigInteger)),
+                    ),
                 )
                 .order_by(d.id)
                 .limit(250)
@@ -64,7 +67,32 @@ def backfill(engine):
                 a.sync_card(conn, node, json.loads(row.body), row.checksum)
 
 
-def record_release(conn, repo, item, observed):
+def import_archived_releases(engine):
+    signals = db.repo_signals.c
+    with engine.begin() as conn:
+        rows = conn.execute(
+            sa.select(
+                db.documents.c.canonical_url,
+                signals.observed_at,
+                signals.checksum,
+                db.raw_objects.c.body,
+            )
+            .select_from(
+                db.repo_signals.join(
+                    db.documents, db.documents.c.id == signals.document_id
+                ).join(db.raw_objects, db.raw_objects.c.sha256 == signals.checksum)
+            )
+            .where(signals.kind == "Releases")
+        )
+        for row in rows:
+            repo = a.linked_url(row.canonical_url)
+            if repo and repo.kind == "repository":
+                record_release(
+                    conn, repo, json.loads(row.body), row.observed_at, row.checksum
+                )
+
+
+def record_release(conn, repo, item, observed, checksum=None):
     if item.get("draft") or not item.get("published_at") or not item.get("tag_name"):
         return
     url = item.get("html_url", "")
@@ -81,7 +109,7 @@ def record_release(conn, repo, item, observed):
     release = a.Node(url, "release", item["tag_name"])
     edges = [a.Edge(repo, "Published release", release, "tag_name", item["tag_name"])]
     edges += a.extract(release, item.get("body") or "", "release.body")
-    digest = archive(
+    digest = checksum or archive(
         conn, json.dumps(item, sort_keys=True, ensure_ascii=False).encode()
     )
     a.reconcile(
@@ -262,5 +290,6 @@ def poll(engine, client, kind, limit=8):
 
 def refresh(engine, client):
     backfill(engine)
+    import_archived_releases(engine)
     for kind in ("paper", "repository", "model", "dataset"):
         poll(engine, client, kind)

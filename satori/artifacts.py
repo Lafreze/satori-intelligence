@@ -10,12 +10,29 @@ from sqlalchemy.dialects.postgresql import insert
 
 from satori import db
 
+# Reserve the low byte for extraction revisions so archived documents can be reprocessed.
+DOCUMENT_PARSER_REVISION = 1
+
+
+def document_stamp(run_id):
+    return run_id * 256 + DOCUMENT_PARSER_REVISION
+
+
 ARXIV = r"(?:\d{4}\.\d{4,5}|[a-z][a-zA-Z.-]+/\d{7})"
 NAME = r"[A-Za-z0-9_-][A-Za-z0-9._-]{0,95}"
 URL = re.compile(r"""https?://[^\s<>"'{}\\\[\]]+""", re.I)
 PAPER_ID = re.compile(r"\barXiv:\s*(" + ARXIV + r")(?:v\d+)?\b", re.I)
 CODE = re.compile(
     r"\b(?:our\s+)?(?:source code|code(?: and (?:data|models|weights))?|implementations?)\s+(?:(?:is|are|was|has been)\s+)?(?:(?:publicly|openly|now)\s+)?(?:available|released|published|open.sourced)(?:\s+(?:at|on|here|under))?\s*[:(\[]?\s*$|\bwe (?:release|released|publish|open.source) (?:our |the )?(?:source )?code(?: at| on)?\s*[:(\[]?\s*$",
+    re.I,
+)
+NAMED_CODE = re.compile(
+    r"^(?:(?:our|the)\s+)?(?:(?:evaluation|training|source|implementation)\s+)?code\s*[(\[]\s*$",
+    re.I,
+)
+AVAILABLE_AFTER_LINK = re.compile(
+    r"^[)\]\s]*(?:and (?:the |our )?(?:benchmark |training |evaluation )?(?:datasets?|models?|weights)"
+    r"(?:\s*[(\[]https?://[^\s)\]]+[)\]])?\s+)?(?:is|are) (?:now |publicly |openly )?(?:available|released)\b",
     re.I,
 )
 REPRO = re.compile(
@@ -148,7 +165,13 @@ def extract(source, text, field):
             if (
                 source.kind == "paper"
                 and target.kind == "repository"
-                and CODE.search(sentence[: match.start()])
+                and (
+                    CODE.search(sentence[: match.start()])
+                    or (
+                        NAMED_CODE.search(sentence[: match.start()])
+                        and AVAILABLE_AFTER_LINK.search(sentence[match.end() :])
+                    )
+                )
                 and not re.search(
                     r"\b(?:no|neither)\s+(?:source\s+)?code\b",
                     sentence[: match.start()],
@@ -307,7 +330,7 @@ def sync_document(conn, doc, document_id, run_id, checksum):
     reconcile(
         conn,
         f"doc:{document_id}",
-        run_id,
+        document_stamp(run_id),
         checksum,
         doc.canonical_url,
         "v" + str(doc.version),

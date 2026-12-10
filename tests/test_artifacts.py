@@ -159,3 +159,20 @@ def test_ambiguous_mentions_do_not_generate_updates():
             "Code available at",
         }
     assert a.linked_url("https://github.com.example.test/example/fixture") is None
+
+
+def test_parenthesized_code_requires_explicit_availability():
+    paper = a.paper_node("9912.00000")
+    for ending, available in [
+        (
+            " and benchmark dataset (https://huggingface.co/datasets/example/data) are publicly available.",
+            True,
+        ),
+        (" is now available.", True),
+        (" is not available.", False),
+        (" may be released.", False),
+    ]:
+        edges = a.extract(
+            paper, "The evaluation code (" + REPO + ")" + ending, "abstract"
+        )
+        assert any(e.relation == "Code available at" for e in edges) == available
