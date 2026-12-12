@@ -122,3 +122,62 @@ def test_public_comparison_uses_actual_versioned_cells():
         ]
         == "invalid"
     )
+
+
+def test_isolated_parser_preserves_source_cells():
+    from satori.experiments import parse_isolated
+
+    body = source(
+        [["X", "Ours", "80.5", "81"]], ["Dataset", "Method", "Accuracy (%)", "F1"]
+    )
+    body += b"<p>Outside</p><figure class='ltx_figure'>Unrelated figure</figure>"
+    assert parse_isolated(body, "2601.12345v1") == parse(body, "2601.12345v1")
+
+
+def test_cache_shared_across_workers_and_bounded(database, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    import sqlalchemy as sa
+
+    from satori import db, experiments
+
+    calls = []
+
+    def fetch(version):
+        calls.append(version)
+        return {"version": version, "tables": [], "sha256": "a" * 64}
+
+    monkeypatch.setattr(experiments, "fetch_paper", fetch)
+    monkeypatch.setattr(experiments, "MAX_CACHED_PAPERS", 2)
+    version = "2405.04434v1"
+    assert experiments.paper(version)["tables"] and not calls
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(experiments.paper, [version, version], [True, True]))
+    assert results[0] == results[1] and calls == [version]
+    database.dispose()
+    assert experiments.paper(version, full=True) == results[0] and len(calls) == 1
+    monkeypatch.setattr(experiments, "PARSER_VERSION", 2)
+    experiments.paper(version, full=True)
+    assert len(calls) == 2
+    for other in ["2601.12345v1", "2601.12345v2"]:
+        experiments.paper(other)
+    with database.connect() as conn:
+        assert set(conn.scalars(sa.select(db.experiment_cache.c.version))) == {
+            "2601.12345v1",
+            "2601.12345v2",
+        }
+
+
+def test_unavailable_paper_can_be_retried(database, monkeypatch):
+    from satori import experiments
+
+    def offline(version):
+        raise experiments.SourceError("unavailable")
+
+    version = "2405.44444v1"
+    monkeypatch.setattr(experiments, "fetch_paper", offline)
+    assert experiments.paper(version)["error"] == "unavailable"
+    monkeypatch.setattr(
+        experiments, "fetch_paper", lambda v: {"version": v, "tables": []}
+    )
+    assert experiments.paper(version) == {"version": version, "tables": []}

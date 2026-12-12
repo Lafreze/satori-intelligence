@@ -61,6 +61,8 @@ In **Knowledge graph → Browse research artifacts**, search for a paper, reposi
 
 Open **Research → Paper experiment comparison**, or choose two papers from the paper index. The comparison is publicly readable. Paste two versioned arXiv IDs, search indexed titles, then choose the source tables, evaluated methods and optional reference baselines. Results and baseline values link to the original table cells, with row/column coordinates and a SHA-256 fingerprint of the HTML revision. The default pair includes an offline factual extract from the [DeepSeek-V2 table](https://arxiv.org/html/2405.04434v1#S3.T2) and [DeepSeek-V3 table](https://arxiv.org/html/2412.19437v1#S4.T3).
 
+Opening a single paper or choosing a search result prepares the form. Submitting a pair or opening a two-paper permalink starts comparison. The API and Research worker share compressed PostgreSQL table results by arXiv revision and parser version for up to 30 days (512 entries, 512 KiB compressed per entry). Each new HTML parse runs in a short-lived process. Failed extractions can be retried. Existing reports keep their own evidence snapshots.
+
 Live extraction reads versioned arXiv HTML. It recognizes benchmark-by-method matrices, selected transposed benchmark tables and explicit dataset/metric/result columns. Missing HTML, unsupported layouts and missing values are surfaced. Split, metric, unit, protocol, dataset version and other reported conditions govern comparability. Unknowns and ambiguous pairings keep their explanations alongside the original scores. PDF-only and image-based tables require manual inspection.
 
 Owners can attach two paper revisions to a Research question, or save specific table, method and baseline selections directly from the comparison page. The report stores each source cell and its verification result. An optional claim can specify a score, metric, baseline and evaluation condition. Conflicting values and missing evidence retain their source links. Model-assisted questions can cite up to eight verified table cells, prioritizing datasets mentioned in the question. Generated findings are checked against cited excerpts and recognizable score statements against attached tables. Interpretations that cannot be established automatically are marked for review.
@@ -83,9 +85,11 @@ Deploy PostgreSQL with the `pgvector/pgvector:pg17` image and mount a persistent
 | --- | --- | --- |
 | api | repository root | Image default on port 8000, pre-deploy command `alembic upgrade head`, health check `/api/v1/health` |
 | research-worker | repository root | `python -m satori.research` |
-| ingestion-worker | repository root | `python -m satori.worker` |
+| ingestion-worker | repository root | `python -m satori.worker --once`, cron `40 13 * * *` UTC (22:40 JST), restart policy `NEVER` |
 | web | `apps/web` | Set `PORT=3000`, `HOSTNAME=0.0.0.0`, `API_BASE_URL=http://api.railway.internal:8000` and a generated `WORKSPACE_PASSWORD`. Add the HTTPS domain to this service. Visitors can browse immediately. Enter the owner password at `/admin` to manage the workspace. |
 | synthesis | `deploy/synthesis` | Optional private llama.cpp endpoint on port 8080, with a checksum-verified Qwen2.5 1.5B model |
+
+Railway watch paths are repository-relative. Web watches `/apps/web/**`, synthesis watches `/deploy/synthesis/**`, and the three Python services watch `/satori/**`, `/migrations/**`, `/Dockerfile`, `/.dockerignore`, `/alembic.ini`, `/pyproject.toml` and `/uv.lock`. Research and Watchtower continue to check for work every two seconds. The daily cron schedule applies only to ingestion.
 
 For model-assisted reports set `RESEARCH_MODEL_URL=http://synthesis.railway.internal:8080/v1` and `RESEARCH_MODEL=qwen2.5-1.5b-instruct-q4_k_m` on the API and research worker. An alternative OpenAI-compatible endpoint needs support for JSON response mode. Set its optional `RESEARCH_MODEL_KEY` on the research worker. Selecting synthesis sends the question, passage titles and excerpts to that endpoint. The default evidence brief runs entirely in the application. The Railway llama.cpp service unloads its model after 120 idle seconds and reloads it for the next generation.
 

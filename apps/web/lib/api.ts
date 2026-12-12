@@ -53,6 +53,17 @@ export type Feed = {
 
 import { isOwner } from "./access";
 import { notFound } from "next/navigation";
+// Cache only shared, fixed-size public views. Unbounded graph/search queries and
+// authenticated feeds must never share a cache with visitors.
+const publicSeconds = new Map([
+  ["documents?page_size=6&public_view=true", 60],
+  ["overview", 60],
+  ["insights/trends?days=30", 120],
+  ["leaderboards", 900],
+  ["insights/bibliography", 300],
+  ["insights/graph?period=current&page=1", 60],
+]);
+
 export async function read<T>(path: string, timeoutMs = 8000): Promise<T> {
   if (
     /^(?:documents(?:[/?]|$)|search\/ranked\?)/.test(path) &&
@@ -60,8 +71,9 @@ export async function read<T>(path: string, timeoutMs = 8000): Promise<T> {
   )
     path += (path.includes("?") ? "&" : "?") + "public_view=true";
   const base = process.env.API_BASE_URL || "http://127.0.0.1:8000";
+  const revalidate = publicSeconds.get(path);
   const response = await fetch(base + "/api/v1/" + path, {
-    cache: "no-store",
+    ...(revalidate ? { next: { revalidate } } : { cache: "no-store" as const }),
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (response.status === 404) notFound();

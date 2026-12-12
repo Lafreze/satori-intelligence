@@ -94,6 +94,7 @@ export async function RecordDetail({
         <>
           <Link
             prefetch={false}
+            rel="nofollow"
             className="text-link"
             href={
               "/research/compare?left=" +

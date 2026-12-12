@@ -87,8 +87,11 @@ export default async function Page({
     p = await searchParams;
   const input = (v: unknown, fallback = "") =>
     typeof v === "string" ? v.slice(0, 200) : fallback;
-  const left = version(input(p.left, examples[0])),
-    right = version(input(p.right, examples[1]));
+  const example = p.left === undefined && p.right === undefined;
+  const left = version(input(p.left, example ? examples[0] : "")),
+    right = version(input(p.right, example ? examples[1] : ""));
+  // Keep two-paper permalinks usable. Discovery and one-sided links only prepare the form.
+  const draft = !left || !right || p.draft === "1" || p.find !== undefined;
   const config: Options = {
     left,
     right,
@@ -107,7 +110,9 @@ export default async function Page({
       : null;
   const term = input(p.find).trim();
   const [data, hits] = await Promise.all([
-    read<Comparison>("experiments/compare?" + args(config), 20000),
+    draft
+      ? null
+      : read<Comparison>("experiments/compare?" + args(config), 25000),
     term
       ? read<Feed>(
           "documents?source=arxiv&page_size=8&q=" + encodeURIComponent(term),
@@ -120,7 +125,11 @@ export default async function Page({
       <div className="heading">
         <h1>{t("Paper experiment comparison")}</h1>
       </div>
-      <form className="panel article-body bookmark-form" action={path}>
+      <form
+        key={JSON.stringify([left, right])}
+        className="panel article-body bookmark-form"
+        action={path}
+      >
         <div className="research-options experiment-pair">
           {[
             [left, "left", "Paper A"],
@@ -166,7 +175,12 @@ export default async function Page({
                 href={
                   path +
                   "?" +
-                  args({ left, right, [k]: h.external_id + "v" + h.version })
+                  args({
+                    left,
+                    right,
+                    draft: "1",
+                    [k]: h.external_id + "v" + h.version,
+                  })
                 }
               >
                 {t(k === "left" ? "Use as A" : "Use as B")}　
@@ -176,7 +190,7 @@ export default async function Page({
         ))}
         {hits && !hits.total && <p>{t("No matching papers.")}</p>}
       </details>
-      {data.error ? (
+      {!data ? null : data.error ? (
         <p role="alert">{t(errors[data.error])}</p>
       ) : (
         <>
@@ -189,6 +203,7 @@ export default async function Page({
                 <Link
                   className="text-link"
                   prefetch={false}
+                  rel="nofollow"
                   href={path + "?" + args({ ...config, full: "1" })}
                 >
                   {t("Load all supported tables")} →

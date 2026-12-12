@@ -354,6 +354,17 @@ def work_one(engine: sa.Engine) -> bool:
             lock.commit()
 
 
+def pending_work(engine: sa.Engine) -> tuple[bool, bool]:
+    """Probe both queues in one query. Acquire job locks only when work is due."""
+    projects = sa.exists().where(db.projects.c.status.not_in(TERMINAL))
+    watches = sa.exists().where(
+        db.watches.c.active, db.watches.c.next_run <= sa.func.now()
+    )
+    with engine.connect() as conn:
+        has_projects, has_watches = conn.execute(sa.select(projects, watches)).one()
+    return has_projects, has_watches
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -377,9 +388,10 @@ def main() -> None:
             indexed = index_batch(engine)
             if not indexed:
                 next_index_scan = time.monotonic() + 60
-        worked = work_one(engine)
+        has_projects, has_watches = pending_work(engine)
+        worked = has_projects and work_one(engine)
         watched = False
-        if time.monotonic() >= watch_retry:
+        if has_watches and time.monotonic() >= watch_retry:
             try:
                 watched = run_due(engine)
             except Exception:

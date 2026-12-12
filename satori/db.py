@@ -331,3 +331,12 @@ sota_sources = sa.Table(
     sa.Column("payload", JSONB, nullable=False),
     sa.Column("checked_at", timestamp, nullable=False),
 )
+
+experiment_cache = sa.Table(
+    "experiment_cache",
+    metadata,
+    sa.Column("version", sa.Text, primary_key=True),
+    sa.Column("parser_version", sa.Integer, nullable=False),
+    sa.Column("payload", sa.LargeBinary, nullable=False),
+    sa.Column("created_at", timestamp, nullable=False, server_default=sa.func.now()),
+)
