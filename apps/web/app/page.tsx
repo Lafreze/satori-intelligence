@@ -86,7 +86,11 @@ export default async function Dashboard() {
         <Metric
           icon={<Radio />}
           label={tr("Latest run")}
-          value={tr(data.latest_run?.status ?? "Awaiting data")}
+          value={
+            data.latest_run
+              ? formatDate(data.latest_run.started_at, locale)
+              : tr("Awaiting data")
+          }
         />
       </div>
       <OverviewSignals />
@@ -149,7 +153,7 @@ function Metric({
       <div>
         <small>{label}</small>
         <strong className={typeof value === "string" ? "word" : ""}>
-          {value}
+          {typeof value === "number" ? value.toLocaleString("en-US") : value}
         </strong>
       </div>
     </div>

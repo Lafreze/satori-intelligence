@@ -1,13 +1,12 @@
 import argparse
 import json
 import os
-import time
 from collections.abc import Iterator
 from pathlib import Path
 
 import sqlalchemy as sa
 
-from satori import catalog, db
+from satori import catalog, collection, db
 from satori.connectors import arxiv, github, rss
 from satori.connectors.http import Payload, fetch
 from satori.ingestion import ingest
@@ -87,9 +86,35 @@ def replay(engine: sa.Engine, run_id: int) -> int:
     )
 
 
+def receipts(engine, run_ids):
+    c = db.runs.c
+    with engine.connect() as conn:
+        rows = (
+            conn.execute(
+                sa.select(c.id, c.source, c.status, c.applied, c.unchanged)
+                .where(c.id.in_(run_ids))
+                .order_by(c.id)
+            )
+            .mappings()
+            .all()
+        )
+    for row in rows:
+        print(json.dumps(dict(row)), flush=True)
+    return rows
+
+
+def collect_all(engine):
+    run_ids = [collect(engine, source, url) for source, url in targets("all")]
+    catalog.refresh(engine)
+    return receipts(engine, run_ids)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Collect research metadata.")
     group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--due", action="store_true", help="Process queued or scheduled collection only"
+    )
     group.add_argument("--once", action="store_true")
     group.add_argument(
         "--file", type=Path, help="Import an archived source response once"
@@ -100,40 +125,33 @@ def main() -> None:
     engine = db.engine()
     if args.file and args.source == "all":
         parser.error("Select one source for a file")
-    while True:
-        if args.file:
-            run_ids = [
+    if args.due and args.source:
+        parser.error("Scheduled collection includes all sources")
+    if args.file:
+        rows = receipts(
+            engine,
+            [
                 ingest(
                     engine,
                     "file:" + args.file.name,
                     args.file.read_bytes,
                     source=args.source or "arxiv",
                 )
-            ]
-        elif args.replay is not None:
-            run_ids = [replay(engine, args.replay)]
-        else:
-            run_ids = [
-                collect(engine, source, url)
-                for source, url in targets(args.source or "all")
-            ]
-        if not args.file and args.replay is None and args.source in (None, "all"):
-            catalog.refresh(engine)
-        with engine.connect() as conn:
-            rows = list(
-                conn.execute(
-                    sa.select(db.runs.c.id, db.runs.c.source, db.runs.c.status)
-                    .where(db.runs.c.id.in_(run_ids))
-                    .order_by(db.runs.c.id)
-                ).mappings()
-            )
-        for row in rows:
-            print(json.dumps(dict(row)), flush=True)
-        if args.once or args.file or args.replay is not None:
-            raise SystemExit(
-                0 if rows and all(r["status"] == "completed" for r in rows) else 1
-            )
-        time.sleep(max(60, int(os.getenv("POLL_SECONDS", "86400"))))
+            ],
+        )
+    elif args.replay is not None:
+        rows = receipts(engine, [replay(engine, args.replay)])
+    elif args.source not in (None, "all"):
+        rows = receipts(
+            engine,
+            [collect(engine, source, url) for source, url in targets(args.source)],
+        )
+    elif args.once:
+        rows = collect_all(engine)
+    else:
+        collection.run_due(engine, collect_all)
+        return
+    raise SystemExit(0 if rows and all(r["status"] == "completed" for r in rows) else 1)
 
 
 if __name__ == "__main__":

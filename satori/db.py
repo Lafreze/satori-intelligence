@@ -340,3 +340,19 @@ experiment_cache = sa.Table(
     sa.Column("payload", sa.LargeBinary, nullable=False),
     sa.Column("created_at", timestamp, nullable=False, server_default=sa.func.now()),
 )
+
+
+collection_schedule = sa.Table(
+    "collection_schedule",
+    metadata,
+    sa.Column("id", sa.Integer, primary_key=True, autoincrement=False),
+    sa.CheckConstraint("id = 1"),
+    sa.Column("settings", JSONB, nullable=False),
+    sa.Column("next_run", timestamp),
+    sa.Column("batch", sa.Integer, nullable=False),
+    sa.Column("status", sa.Text, nullable=False),
+    sa.Column("trigger", sa.Text),
+    sa.Column("started_at", timestamp),
+    sa.Column("finished_at", timestamp),
+    sa.Column("result", JSONB),
+)

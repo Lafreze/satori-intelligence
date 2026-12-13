@@ -37,7 +37,11 @@ export function proxy(request: NextRequest) {
       return new NextResponse(null, { status: 403 });
   }
   const res = NextResponse.next();
-  if (comparison && search)
+  if (
+    (comparison && search) ||
+    pathname === "/admin" ||
+    pathname.startsWith("/admin/")
+  )
     res.headers.set("X-Robots-Tag", "noindex, nofollow");
   res.headers.set("X-Content-Type-Options", "nosniff");
   res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");

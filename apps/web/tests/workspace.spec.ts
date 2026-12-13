@@ -145,3 +145,21 @@ test("submit a project and follow a verified excerpt", async ({ page }) => {
     "How do agents retrieve information from memory?",
   );
 });
+
+test("owner can pause and restore weekly collection", async ({ page }) => {
+  await page.goto("/admin");
+  const cadence = page.getByLabel("Frequency");
+  await expect(cadence).toHaveValue("weekly");
+  await expect(page.getByRole("button", { name: "Run now" })).toBeEnabled();
+  await cadence.selectOption("manual");
+  await page.getByRole("button", { name: "Save schedule" }).click();
+  await expect(page.getByText("Schedule saved")).toBeVisible();
+  await expect(cadence).toHaveValue("manual");
+  await page.reload();
+  await expect(cadence).toHaveValue("manual");
+  await cadence.selectOption("weekly");
+  await expect(page.getByLabel("Day of week")).toHaveValue("0");
+  await expect(page.getByLabel("Japan time (JST)")).toHaveValue("22:40");
+  await page.getByRole("button", { name: "Save schedule" }).click();
+  await expect(page.getByText("Schedule saved")).toBeVisible();
+});

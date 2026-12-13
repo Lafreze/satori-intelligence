@@ -9,6 +9,12 @@ test("visitors choose a language and see only published topics", async ({
     "Requires owner authentication to be enabled",
   );
   await page.goto("/watchtower");
+  await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
+  expect(
+    (
+      await page.request.post("/admin", { headers: { Origin: baseURL! } })
+    ).status(),
+  ).toBe(403);
   await expect(
     page.getByRole("heading", { name: "Watchtower", exact: true }),
   ).toBeVisible();

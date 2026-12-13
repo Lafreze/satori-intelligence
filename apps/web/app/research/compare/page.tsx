@@ -255,30 +255,25 @@ export default async function Page({
               <button className="range">{t("Update comparison")}</button>
             </form>
           )}
-          {data.rows.length > 0 &&
-            (owner ? (
-              <AuditForm
-                requestKey={randomUUID()}
-                previous={previous?.settings.comparison?.assertion}
-                title={previous?.question}
-                selection={{
-                  left,
-                  right,
-                  lt: data.left.selected,
-                  rt: data.right.selected,
-                  lm: data.left.method,
-                  rm: data.right.method,
-                  lb: data.left.reference,
-                  rb: data.right.reference,
-                  full: config.full || "",
-                }}
-                datasets={Array.from(new Set(data.rows.map((r) => r.dataset)))}
-              />
-            ) : (
-              <Link className="text-link" href="/admin">
-                {t("Sign in to save a verified report")}
-              </Link>
-            ))}
+          {data.rows.length > 0 && owner && (
+            <AuditForm
+              requestKey={randomUUID()}
+              previous={previous?.settings.comparison?.assertion}
+              title={previous?.question}
+              selection={{
+                left,
+                right,
+                lt: data.left.selected,
+                rt: data.right.selected,
+                lm: data.left.method,
+                rm: data.right.method,
+                lb: data.left.reference,
+                rb: data.right.reference,
+                full: config.full || "",
+              }}
+              datasets={Array.from(new Set(data.rows.map((r) => r.dataset)))}
+            />
+          )}
           {data.rows.length > 0 && (
             <section className="panel article-body">
               <h2>{t("Reported experimental results")}</h2>

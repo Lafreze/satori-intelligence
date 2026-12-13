@@ -5,6 +5,11 @@ x-app: &app
     POSTGRES_USER: satori
     POSTGRES_DB: satori
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate a local password in .env first}
+x-collection: &collection
+  ARXIV_QUERY: ${ARXIV_QUERY:-cat:cs.AI}
+  GITHUB_REPOS: ${GITHUB_REPOS:-huggingface/transformers,langchain-ai/langgraph}
+  SATORI_GITHUB_TOKEN: ${SATORI_GITHUB_TOKEN:-}
+  ARXIV_LIMIT: ${ARXIV_LIMIT:-25}
 services:
   db:
     image: pgvector/pgvector:pg17
@@ -40,25 +45,20 @@ services:
     depends_on:
       migrate: {condition: service_completed_successfully}
     environment:
-      <<: *db-env
+      <<: [*db-env, *collection]
       RESEARCH_MODEL_URL: ${RESEARCH_MODEL_URL:-}
       RESEARCH_MODEL: ${RESEARCH_MODEL:-}
       RESEARCH_MODEL_KEY: ${RESEARCH_MODEL_KEY:-}
     command: ["python", "-m", "satori.research"]
     restart: unless-stopped
   worker:
+    profiles: ["tools"]
     <<: *app
     depends_on:
       migrate: {condition: service_completed_successfully}
-    command: ["python", "-m", "satori.worker"]
+    command: ["python", "-m", "satori.worker", "--due"]
     environment:
-      <<: *db-env
-      ARXIV_QUERY: ${ARXIV_QUERY:-cat:cs.AI}
-      GITHUB_REPOS: ${GITHUB_REPOS:-huggingface/transformers,langchain-ai/langgraph}
-      SATORI_GITHUB_TOKEN: ${SATORI_GITHUB_TOKEN:-}
-      ARXIV_LIMIT: ${ARXIV_LIMIT:-25}
-      POLL_SECONDS: ${POLL_SECONDS:-86400}
-    restart: unless-stopped
+      <<: [*db-env, *collection]
   web:
     build: ./apps/web
     environment:

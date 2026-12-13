@@ -3,7 +3,6 @@
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
-from zoneinfo import ZoneInfo
 
 import sqlalchemy as sa
 from pydantic import BaseModel, Field, StringConstraints
@@ -12,9 +11,9 @@ from sqlalchemy.dialects.postgresql import insert
 from satori import db
 from satori.artifact_events import developments
 from satori.embeddings import MODEL, encoder
+from satori.schedule import next_slot as next_slot
 from satori.schemas import Source
 
-JST = ZoneInfo("Asia/Tokyo")
 Term = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)
 ]
@@ -38,17 +37,6 @@ class Definition(BaseModel):
     name: Term
     settings: Settings
     public: bool = False
-
-
-def next_slot(settings: Settings, now: datetime) -> datetime:
-    local = now.astimezone(JST)
-    hour, minute = map(int, settings.clock.split(":"))
-    slot = local.replace(hour=hour, minute=minute, second=0, microsecond=0)
-    if settings.cadence == "weekly":
-        slot += timedelta(days=(settings.weekday - slot.weekday()) % 7)
-    if slot <= local:
-        slot += timedelta(days=7 if settings.cadence == "weekly" else 1)
-    return slot.astimezone(UTC)
 
 
 def changes(conn, watch, settings):

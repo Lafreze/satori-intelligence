@@ -3,6 +3,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  Columns2,
+  SlidersHorizontal,
   Box,
   FlaskConical,
   Settings,
@@ -24,27 +26,45 @@ import {
   Sun,
   X,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 
 import { LanguageContext, LanguageSwitch, useUI } from "./language";
 import { translator, type Locale } from "@/lib/locale";
 const links = [
   { path: "/", label: "Overview", icon: Compass },
-  { path: "/papers", label: "Paper index", icon: BookOpen },
+  { path: "/search", label: "Search", icon: Search },
+  {
+    path: "/admin",
+    label: "Data collection",
+    icon: SlidersHorizontal,
+    private: true,
+    section: "Owner workspace",
+  },
+  { path: "/activity", label: "Ingestion runs", icon: Activity, private: true },
+  { path: "/research", label: "Research", icon: Telescope, private: true },
+  { path: "/knowledge", label: "Knowledge", icon: Bookmark, private: true },
+  {
+    path: "/papers",
+    label: "Paper index",
+    icon: BookOpen,
+    section: "Research sources",
+  },
   { path: "/repositories", label: "Repositories", icon: GitFork },
   { path: "/models", label: "Model catalog", icon: Box },
-  { path: "/sota", label: "Benchmark leaders", icon: Trophy },
   { path: "/industry", label: "Industry", icon: Rss },
-  { path: "/search", label: "Search", icon: Search },
-  { path: "/research", label: "Research", icon: Telescope },
-  { path: "/watchtower", label: "Watchtower", icon: Radar },
-  { path: "/knowledge", label: "Knowledge", icon: Bookmark },
+  {
+    path: "/research/compare",
+    label: "Compare papers",
+    icon: Columns2,
+    section: "Analysis tools",
+  },
+  { path: "/sota", label: "Benchmark leaders", icon: Trophy },
   { path: "/graph", label: "Knowledge graph", icon: Network },
   { path: "/analytics", label: "Analytics", icon: Layers3 },
+  { path: "/watchtower", label: "Watchtower", icon: Radar },
   { path: "/lab", label: "Evaluation lab", icon: FlaskConical },
   { path: "/settings", label: "Preferences", icon: Settings },
-  { path: "/activity", label: "Ingestion runs", icon: Activity },
 ];
 function ThemeControl() {
   const tr = useUI();
@@ -84,9 +104,12 @@ export function Shell({
 
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const selected = links.find((link) =>
-    link.path === "/" ? pathname === "/" : pathname.startsWith(link.path),
-  );
+  const selected =
+    links.find((link) => pathname === link.path && (owner || !link.private)) ??
+    links.find(
+      (link) =>
+        (owner || !link.private) && pathname.startsWith(link.path + "/"),
+    );
   return (
     <LanguageContext.Provider value={locale}>
       <div className="workspace">
@@ -109,33 +132,24 @@ export function Shell({
               Satori<small>INTELLIGENCE</small>
             </span>
           </Link>
-          <div className="rail-section">{tr("Workspace")}</div>
           <nav>
             {links
-              .filter(
-                (link) =>
-                  owner ||
-                  !["/research", "/knowledge", "/activity"].includes(link.path),
-              )
-              .map(({ path, label, icon: Icon }) => (
-                <Link
-                  key={path}
-                  href={path}
-                  onClick={() => setOpen(false)}
-                  aria-current={selected?.path === path ? "page" : undefined}
-                >
-                  <Icon size={17} />
-                  {tr(label)}
-                </Link>
+              .filter((link) => owner || !link.private)
+              .map(({ path, label, section, icon: Icon }) => (
+                <Fragment key={path}>
+                  {section && <div className="rail-section">{tr(section)}</div>}
+                  <Link
+                    prefetch={false}
+                    href={path}
+                    onClick={() => setOpen(false)}
+                    aria-current={selected?.path === path ? "page" : undefined}
+                  >
+                    <Icon size={17} />
+                    {tr(label)}
+                  </Link>
+                </Fragment>
               ))}
           </nav>
-          <div className="rail-bottom">
-            <div>
-              <Link prefetch={false} href="/admin">
-                {tr(owner ? "Owner workspace" : "Owner sign-in")}
-              </Link>
-            </div>
-          </div>
         </aside>
         <div className="stage">
           <header className="topbar">
@@ -152,7 +166,7 @@ export function Shell({
             <PanelLeft size={16} className="desk-icon" />
             <span className="crumb">{tr("Workspace")}</span>
             <ChevronRight size={13} />
-            <strong>{tr(selected?.label ?? "Workspace")}</strong>
+            <strong>{tr(selected?.label ?? "Workspace access")}</strong>
             <div className="top-actions">
               <LanguageSwitch />
               <ThemeControl />

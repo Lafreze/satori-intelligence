@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   }
   const res = new NextResponse(null, {
     status: 303,
-    headers: { Location: "/watchtower", "Cache-Control": "no-store" },
+    headers: { Location: "/admin", "Cache-Control": "no-store" },
   });
   res.cookies.set(sessionName, issueSession(secret), {
     httpOnly: true,

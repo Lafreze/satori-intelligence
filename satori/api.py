@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import insert
 from satori import db
 from satori.analytics import Analytics, report
 from satori.artifact_api import router as artifact_router
+from satori.collection import router as collection_router
 from satori.experiments import router as experiment_router
 from satori.insights import router as insights_router
 from satori.leaderboards import router as leaderboard_router
@@ -24,6 +25,7 @@ from satori.schemas import (
 from satori.watch_api import router as watch_router
 
 app = FastAPI(title="Satori Intelligence", version="0.1.0")
+app.include_router(collection_router)
 app.include_router(research_router)
 app.include_router(leaderboard_router)
 app.include_router(watch_router)

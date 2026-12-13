@@ -2,6 +2,8 @@
 
 import argparse
 import logging
+import subprocess
+import sys
 import time
 from datetime import datetime
 from typing import Annotated, Literal
@@ -12,7 +14,7 @@ import sqlalchemy as sa
 from pydantic import BaseModel, Field, StringConstraints
 from sqlalchemy.dialects.postgresql import insert
 
-from satori import db
+from satori import collection, db
 from satori.claim_checks import (
     ComparisonScope,
     audit_comparison,
@@ -354,15 +356,16 @@ def work_one(engine: sa.Engine) -> bool:
             lock.commit()
 
 
-def pending_work(engine: sa.Engine) -> tuple[bool, bool]:
-    """Probe both queues in one query. Acquire job locks only when work is due."""
+def pending_work(engine: sa.Engine) -> tuple[bool, bool, bool]:
+    """Probe all queues in one query. Acquire job locks only when work is due."""
     projects = sa.exists().where(db.projects.c.status.not_in(TERMINAL))
     watches = sa.exists().where(
         db.watches.c.active, db.watches.c.next_run <= sa.func.now()
     )
     with engine.connect() as conn:
-        has_projects, has_watches = conn.execute(sa.select(projects, watches)).one()
-    return has_projects, has_watches
+        return tuple(
+            conn.execute(sa.select(projects, watches, collection.pending())).one()
+        )
 
 
 def main() -> None:
@@ -380,6 +383,16 @@ def main() -> None:
         work_one(engine)
         run_due(engine)
         return
+    # A rolling deployment may start this service before the API finishes migrating.
+    while True:
+        with engine.connect() as conn:
+            if conn.scalar(
+                sa.text("SELECT to_regclass('collection_schedule') IS NOT NULL")
+            ):
+                break
+        time.sleep(3)
+    collector = None
+    retry_collection = 0.0
     next_index_scan = 0.0
     watch_retry = 0.0
     while True:
@@ -388,7 +401,19 @@ def main() -> None:
             indexed = index_batch(engine)
             if not indexed:
                 next_index_scan = time.monotonic() + 60
-        has_projects, has_watches = pending_work(engine)
+        has_projects, has_watches, has_collection = pending_work(engine)
+        if collector is not None and collector.poll() is not None:
+            collector = None
+        if (
+            has_collection
+            and collector is None
+            and time.monotonic() >= retry_collection
+        ):
+            # Exit after each batch to release parser memory. Research stays available.
+            retry_collection = time.monotonic() + 30
+            collector = subprocess.Popen(
+                [sys.executable, "-m", "satori.worker", "--due"]
+            )
         worked = has_projects and work_one(engine)
         watched = False
         if has_watches and time.monotonic() >= watch_retry:

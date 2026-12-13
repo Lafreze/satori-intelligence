@@ -13,15 +13,15 @@ echo "POSTGRES_PASSWORD=$(openssl rand -hex 32)" > .env
 docker compose up --build -d
 ```
 
-Open the [research workspace](http://localhost:3000) or [API documentation](http://localhost:8000/docs). The worker polls all three sources on startup. Refresh the brief after the first run completes. The ingestion history shows errors if the source is unavailable.
+Open the [research workspace](http://localhost:3000) or [API documentation](http://localhost:8000/docs). Open [the owner dashboard](http://localhost:3000/admin) and select **Run now** for an immediate first collection. The default schedule is Monday at 22:40 Japan time. Choose a different weekday and time, daily collection or manual only. Manual runs keep the next scheduled time. The ingestion history shows errors if the source is unavailable.
 
 ```sh
-docker compose logs -f worker
+docker compose logs -f research-worker
 docker compose stop
 docker compose start
 ```
 
-Keep the generated password with the existing database volume. For a custom query, batch size, polling interval or host ports, see [.env.example](.env.example). The default arXiv query is `cat:cs.AI`, the latest batch contains up to 25 papers and the polling interval is 24 hours. Configure comma-separated GitHub repository names with `GITHUB_REPOS`. RSS collection includes Hugging Face, OpenAI, Google AI and Microsoft Research. Industry records can be filtered by publisher. The database is internal to Compose. The web and API ports bind to loopback.
+Keep the generated password with the existing database volume. For a custom query, batch size or host ports, see [.env.example](.env.example). The default arXiv query is `cat:cs.AI` and each batch contains up to 25 papers. Configure comma-separated GitHub repository names with `GITHUB_REPOS`. RSS collection includes Hugging Face, OpenAI, Google AI and Microsoft Research. Industry records can be filtered by publisher. The database is internal to Compose. The web and API ports bind to loopback.
 
 ## Read and inspect
 
@@ -85,11 +85,13 @@ Deploy PostgreSQL with the `pgvector/pgvector:pg17` image and mount a persistent
 | --- | --- | --- |
 | api | repository root | Image default on port 8000, pre-deploy command `alembic upgrade head`, health check `/api/v1/health` |
 | research-worker | repository root | `python -m satori.research` |
-| ingestion-worker | repository root | `python -m satori.worker --once`, cron `40 13 * * *` UTC (22:40 JST), restart policy `NEVER` |
+| ingestion-worker | repository root | `python -m satori.worker --due`, fallback cron `45 13 * * 1` UTC (Monday 22:45 JST), restart policy `NEVER` |
 | web | `apps/web` | Set `PORT=3000`, `HOSTNAME=0.0.0.0`, `API_BASE_URL=http://api.railway.internal:8000` and a generated `WORKSPACE_PASSWORD`. Add the HTTPS domain to this service. Visitors can browse immediately. Enter the owner password at `/admin` to manage the workspace. |
 | synthesis | `deploy/synthesis` | Optional private llama.cpp endpoint on port 8080, with a checksum-verified Qwen2.5 1.5B model |
 
-Railway watch paths are repository-relative. Web watches `/apps/web/**`, synthesis watches `/deploy/synthesis/**`, and the three Python services watch `/satori/**`, `/migrations/**`, `/Dockerfile`, `/.dockerignore`, `/alembic.ini`, `/pyproject.toml` and `/uv.lock`. Research and Watchtower continue to check for work every two seconds. The daily cron schedule applies only to ingestion.
+Railway watch paths are repository-relative. Web watches `/apps/web/**`, synthesis watches `/deploy/synthesis/**`, and the three Python services watch `/satori/**`, `/migrations/**`, `/Dockerfile`, `/.dockerignore`, `/alembic.ini`, `/pyproject.toml` and `/uv.lock`. The research worker checks PostgreSQL for queued and due collections in its existing Research and Watchtower poll. It starts a short-lived collector only when needed. The weekly Railway fallback also checks the stored schedule and exits when nothing is due. Both use the same batch lock. Configure the same source variables on both workers. Watchtower report times are independent.
+
+Keep the API private. Only the web tier authenticates the owner. The public navigation omits the login link. Visit `/admin` directly, save the desired schedule and inspect the latest batch. The counts summarize source receipts. Catalog enrichment is best effort and logs deferred upstream requests separately.
 
 For model-assisted reports set `RESEARCH_MODEL_URL=http://synthesis.railway.internal:8080/v1` and `RESEARCH_MODEL=qwen2.5-1.5b-instruct-q4_k_m` on the API and research worker. An alternative OpenAI-compatible endpoint needs support for JSON response mode. Set its optional `RESEARCH_MODEL_KEY` on the research worker. Selecting synthesis sends the question, passage titles and excerpts to that endpoint. The default evidence brief runs entirely in the application. The Railway llama.cpp service unloads its model after 120 idle seconds and reloads it for the next generation.
 
@@ -164,7 +166,7 @@ The [acceptance measurements](benchmarks/README.md) record the dataset, replay r
 
 ## Scope and next milestone
 
-This release covers the multi-source intelligence feed, single-user knowledge collection and local data exports. Daily arXiv discovery polls a bounded recent batch. Historical backfill fills larger windows. GitHub history starts with the first observation of each configured repository. An RSS source can expose only the records currently in its feed.
+This release covers the multi-source intelligence feed, single-user knowledge collection and local data exports. Scheduled arXiv discovery polls a bounded recent batch. Historical backfill fills larger windows. GitHub history starts with the first observation of each configured repository. An RSS source can expose only the records currently in its feed.
 
 Ranked search uses English metadata and a CPU encoder. Research uses titles and abstracts or feed descriptions. Its citation checks establish the origin of each excerpt. Readers can assess how well it supports an interpretation. Watchtower runs recurring evidence updates in the research worker. A sustained 30-day operations baseline requires a continuously running deployment.
 

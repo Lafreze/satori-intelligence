@@ -966,5 +966,36 @@
   "The cited cells name a different method. Method identity is unverified.": [
     "引用的单元格使用了其他方法名，现有证据无法确认是否为同一方法。",
     "引用したセルの手法名が異なるため、同じ手法であることを確認できません。"
-  ]
+  ],
+  "Research sources": ["资料库", "資料ライブラリ"],
+  "Analysis tools": ["分析工具", "分析ツール"],
+  "Data collection": ["数据采集", "データ収集"],
+  "Automatic collection": ["自动采集", "自動収集"],
+  "Next collection": ["下次采集", "次回の収集"],
+  "Manual only": ["仅手动采集", "手動のみ"],
+  "Manual collection": ["手动采集", "手動収集"],
+  "Japan time (JST)": ["日本时间（JST）", "日本時間（JST）"],
+  "Save schedule": ["保存计划", "スケジュールを保存"],
+  "Schedule saved": ["计划已保存", "保存しました"],
+  "Could not confirm the change. Refresh and try again.": [
+    "无法确认操作结果，请刷新后重试。",
+    "変更を確認できませんでした。再読み込みしてお試しください。"
+  ],
+  "Refresh arXiv, GitHub, official blogs and the catalog. The next scheduled time stays the same.": [
+    "立即更新 arXiv、GitHub、官方博客和资源目录。手动采集不会改变下次计划时间。",
+    "arXiv、GitHub、公式ブログ、カタログを更新します。次回の予定時刻は変わりません。"
+  ],
+  "Another run was already submitted.": [
+    "已有采集请求，本次未重复提交。",
+    "すでに収集がリクエストされています。"
+  ],
+  "Latest batch": ["最近一批", "直近の収集結果"],
+  "No batches since scheduling was enabled.": [
+    "启用计划后尚未采集。",
+    "スケジュール設定後の収集はまだありません。"
+  ],
+  "New or updated": ["新增或更新", "新規・更新"],
+  "Unchanged": ["未变化", "変更なし"],
+  "Runs with issues": ["异常任务", "問題のある処理"],
+  "queued": ["排队中", "待機中"]
 }
